@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratório da Lógica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: trilha de 6 missões; cada missão é um laboratório com código Python, memória do computador e console lado a lado */
+:root{
+  --bg:#F3ECFF; --dots:#E2D3FF; --paper:#FFFFFF; --ink:#2A0D5C; --muted:#5E4B86;
+  --purple:#8D48E5; --purple-soft:#EBDDFF; --yellow:#FFC531; --yellow-soft:#FFF1C7; --pink:#FF9EC7;
+  --faca:#2F7DF6; --faca-soft:#DCE9FF; --repita:#16A365; --repita-soft:#D5F5E5; --se:#FF8A1F; --se-soft:#FFE6CF;
+  --ok:#16A365; --bad:#E5484D; --bad-soft:#FFE0E1;
+  --code-bg:#1D0B44; --code-fg:#F1EAFF; --code-line:#3B1F7A; --code-num:#8B79B8;
+  --hl-k:#FFC531; --hl-s:#9BE7B0; --hl-n:#FF9EC7; --hl-b:#8EC5FF;
+  --display:'Fredoka','Baloo 2',ui-rounded,system-ui,sans-serif;
+  --body:'Nunito',ui-rounded,system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background-color:var(--bg);background-image:radial-gradient(var(--dots) 1.6px,transparent 1.6px);background-size:22px 22px;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 56px;display:flex;flex-direction:column;gap:18px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--faca);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:var(--purple);border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:700;color:var(--yellow);font-size:22px;box-shadow:0 3px 0 var(--ink)}
+.brand-txt{display:flex;flex-direction:column;line-height:1.05}
+.brand-txt b{font-family:var(--display);font-weight:600;font-size:17px}
+.brand-txt span{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-weight:800}
+.hud{display:flex;gap:8px;align-items:center}
+.pill{display:flex;align-items:center;gap:6px;background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font-family:var(--display);font-weight:600;box-shadow:0 3px 0 var(--ink);font-variant-numeric:tabular-nums}
+.icon-btn{width:44px;height:44px;border-radius:999px;background:var(--paper);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:grid;place-items:center;font-size:18px;flex:none}
+
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:22px}
+@media (max-width:480px){.card{padding:16px}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 22px;border:3px solid var(--ink);border-radius:16px;background:var(--yellow);font-family:var(--display);font-weight:600;font-size:19px;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.purple{background:var(--purple);color:#fff}
+.btn.white{background:var(--paper)}
+.btn.small{min-height:42px;font-size:16px;padding:6px 14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.chip{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px;letter-spacing:.03em;background:var(--purple-soft)}
+.chip.code{font-family:var(--mono);font-weight:700;background:var(--code-bg);color:var(--hl-k)}
+.lbl{font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* início */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.hero h1{font-size:clamp(30px,6vw,46px);font-weight:700}
+.hero h1 em{font-style:normal;color:var(--purple)}
+.hero p{margin:8px 0 0;max-width:56ch;color:var(--muted);font-weight:700}
+.name-field{display:flex;flex-direction:column;gap:6px;margin-top:14px;max-width:360px}
+.name-field label{font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.name-field input{font:inherit;font-family:var(--display);font-size:20px;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;background:var(--yellow-soft);color:var(--ink);min-width:0}
+.mascot{width:120px;height:120px}
+@media (max-width:560px){.hero{grid-template-columns:1fr;justify-items:start}.hero .mascot{width:96px;height:96px}}
+.section-label{font-family:var(--display);font-size:22px;font-weight:600;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.section-label small{font-family:var(--body);font-size:14px;color:var(--muted);font-weight:700}
+.trail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.trail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.trail{grid-template-columns:1fr}}
+.tile{position:relative;text-align:left;background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);padding:16px;display:flex;flex-direction:column;gap:10px;transition:transform .12s}
+.tile:hover{transform:translateY(-3px) rotate(-.6deg)}
+.tile .num{position:absolute;top:12px;right:14px;font-family:var(--display);font-weight:700;font-size:15px;color:var(--muted)}
+.tile .art{min-width:62px;height:62px;padding:0 10px;border-radius:18px;border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:20px;background:var(--code-bg);color:var(--hl-k);align-self:flex-start}
+.tile h3{font-size:20px;font-weight:600}
+.tile p{margin:0;font-size:15px;font-weight:700;color:var(--muted)}
+.tile .status{font-weight:800;font-size:14px;color:var(--muted)}
+.tile.done{background:var(--yellow-soft)}
+.tile.done .status{color:var(--ok)}
+.cert-tile{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.cert-tile p{margin:4px 0 0;color:var(--muted);font-weight:700}
+
+/* missão */
+.mission-head{display:flex;flex-direction:column;gap:10px}
+.mission-head h2{font-size:clamp(28px,5.5vw,40px);font-weight:700}
+.instr{display:flex;gap:12px;align-items:flex-start}
+.instr p{margin:0;font-weight:700;font-size:18px;max-width:64ch}
+.stage{display:flex;flex-direction:column;gap:16px;margin-top:8px}
+.say{display:flex;gap:12px;align-items:center;background:var(--purple-soft);border:3px solid var(--ink);border-radius:20px;padding:10px 14px}
+.say .mascot{width:58px;height:58px;flex:none}
+.say p{margin:0;font-weight:800;font-size:17px;min-width:0}
+.say.ok{background:var(--repita-soft)}
+.say.bad{background:var(--bad-soft)}
+.next-wrap{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;align-items:center}
+.dots{display:flex;gap:8px;align-items:center}
+.dots i{width:14px;height:14px;border-radius:999px;border:2px solid var(--ink);background:var(--paper)}
+.dots i.on{background:var(--repita)}
+.dots i.now{background:var(--yellow)}
+
+/* código */
+.code{border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--code-bg);color:var(--code-fg);box-shadow:0 5px 0 var(--ink);min-width:0}
+.code-title{background:var(--ink);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:14px}
+.dots3{display:flex;gap:5px}
+.dots3 i{width:10px;height:10px;border-radius:99px;background:var(--bad)}
+.dots3 i:nth-child(2){background:var(--yellow)}
+.dots3 i:nth-child(3){background:var(--repita)}
+.code-body{overflow-x:auto;padding:8px 0}
+.cl{display:flex;gap:12px;padding:4px 14px 4px 10px;font-family:var(--mono);font-size:15px;white-space:pre;min-width:max-content;width:100%;border:0;border-left:4px solid transparent;background:transparent;color:inherit;text-align:left;transition:background .2s}
+.cl code{font-family:inherit}
+.cl.on{background:var(--code-line);border-left-color:var(--yellow)}
+button.cl:hover{background:var(--code-line)}
+.cl.found{background:#6B1736;border-left-color:var(--bad)}
+.cl.fixed{background:#0F5136;border-left-color:var(--repita)}
+.cl.wrong{animation:shake .4s}
+.cn{color:var(--code-num);width:18px;text-align:right;flex:none;user-select:none}
+.k{color:var(--hl-k);font-weight:700}.s{color:var(--hl-s)}.n{color:var(--hl-n)}.b{color:var(--hl-b)}.c{color:var(--code-num)}
+
+.lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.lab{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.mem{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.mem-list{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}
+.mem-list:empty::before{content:"vazia";color:var(--muted);font-weight:700;font-size:14px;align-self:center}
+.var{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:14px;border:2px solid var(--ink);border-radius:10px;padding:3px 8px;background:var(--yellow-soft);max-width:100%;overflow-wrap:anywhere}
+.var b{font-weight:700}
+.var.t{background:var(--repita-soft)}
+.var.f{background:var(--bad-soft)}
+.var.flash{animation:pop .35s}
+.console{background:var(--code-bg);color:var(--hl-s);border:3px solid var(--ink);border-radius:16px;padding:10px 12px;font-family:var(--mono);font-size:15px;min-height:76px;white-space:pre-wrap;overflow-wrap:anywhere}
+.console .prompt{color:var(--code-num)}
+
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.out-opt{background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:10px 14px;font-family:var(--mono);font-weight:700;font-size:16px;white-space:pre;text-align:left;overflow-x:auto}
+.out-opt:disabled{cursor:default}
+.out-opt.right{background:var(--repita-soft)}
+.out-opt.wrong{background:var(--bad-soft);animation:shake .4s}
+.symptom{background:var(--se-soft);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:800}
+.symptom span{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* if-lab */
+.play{display:flex;flex-direction:column;gap:10px;background:var(--yellow-soft);border:3px solid var(--ink);border-radius:18px;padding:14px}
+.play input[type=range]{width:100%;accent-color:var(--purple)}
+.play output{font-family:var(--mono);font-weight:700}
+
+/* parsons */
+.pz-prog{list-style:none;margin:0;padding:10px;display:flex;flex-direction:column;gap:6px;min-height:90px;border:3px dashed var(--purple);border-radius:18px;background:#FBF8FF}
+.pz-prog:empty::before{content:"Toque nas linhas abaixo para montar o programa aqui";color:var(--muted);font-weight:700;font-size:15px;padding:8px}
+.pz-row{display:flex;align-items:center;gap:6px;background:var(--code-bg);color:var(--code-fg);border:3px solid var(--ink);border-radius:12px;padding:4px 6px 4px 10px;min-width:0}
+.pz-row .codewrap{display:flex;align-items:center;flex:1;min-width:0;overflow-x:auto;font-family:var(--mono);font-size:15px;white-space:pre;padding-block:4px}
+.pz-row .ind{display:inline-block;height:1.4em;flex:none;background:repeating-linear-gradient(to right,var(--code-num) 0 2px,transparent 2px 2.2em)}
+.pz-row.wrong{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad);animation:shake .4s}
+.pz-row.indent{border-color:var(--se);box-shadow:0 0 0 3px var(--se)}
+.pz-row.right{border-color:var(--repita);box-shadow:0 0 0 3px var(--repita)}
+.tools{display:flex;gap:4px;flex:none}
+.tool{width:34px;height:34px;border-radius:9px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:800;font-size:15px;display:grid;place-items:center}
+.pz-pool{display:flex;flex-direction:column;gap:8px}
+.pz-line{display:block;width:100%;text-align:left;background:var(--code-bg);color:var(--code-fg);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;font-family:var(--mono);font-size:15px;white-space:pre;overflow-x:auto;box-shadow:0 3px 0 var(--ink)}
+.goal{font-weight:800;font-size:18px}
+
+/* certificado */
+.cert{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 22px}
+.cert::before{content:"";position:absolute;inset:10px;border:3px dashed var(--purple);border-radius:16px;pointer-events:none}
+.cert .eyebrow{font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:var(--muted)}
+.cert h2{font-size:clamp(28px,6vw,42px)}
+.cert .who{font-family:var(--display);font-size:clamp(30px,7vw,52px);font-weight:700;color:var(--purple);overflow-wrap:anywhere}
+.cert p{margin:0;max-width:54ch;font-weight:700}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.badge{display:flex;align-items:center;gap:6px;padding:6px 12px;border:2px solid var(--ink);border-radius:999px;font-weight:800;font-size:14px;background:var(--yellow-soft)}
+.badge.off{background:var(--bg);color:var(--muted);border-style:dashed}
+.sign{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.sign div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:170px}
+.sign .line-s{width:100%;border-top:2px solid var(--ink);margin-bottom:4px}
+.sign b{font-family:var(--display);font-weight:600}
+.sign span{font-size:13px;color:var(--muted);font-weight:700}
+.family{background:var(--yellow-soft);border:3px solid var(--ink);border-radius:18px;padding:14px 16px;font-weight:800}
+footer{text-align:center;color:var(--muted);font-weight:700;font-size:13px}
+
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0) rotate(720deg)}}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border:2px solid var(--ink);border-radius:3px;animation:fall 1.8s ease-in forwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+a.back-trail{align-self:flex-start;font-weight:800;color:var(--purple);text-decoration:none;border-bottom:2px solid currentColor}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <a class="back-trail" href="../../">← Todas as missões</a>
+  <header class="top">
+    <div class="brand" aria-label="EdTech Paula Peclat">
+      <div class="brand-mark" aria-hidden="true">P</div>
+      <div class="brand-txt"><b>EdTech Paula Peclat</b><span>Educação Tecnológica</span></div>
+    </div>
+    <div class="hud">
+      <div class="pill" id="score" aria-live="polite">⭐ 0 de 6</div>
+      <button type="button" class="icon-btn" id="soundBtn" aria-label="Som ligado">🔈</button>
+    </div>
+  </header>
+  <main id="app"></main>
+  <footer>Lógica de programação com Python · nível intermediário · EdTech Paula Peclat</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v===false||v==null)continue;
+    if(k==='class')e.className=v;
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v===true?'':v);
+  }
+  for(const k of kids.flat()){if(k==null||k===false)continue;e.append(k.nodeType?k:document.createTextNode(String(k)));}
+  if(tag==='button'&&!e.hasAttribute('type'))e.type='button';
+  return e;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const py=b=>b?'True':'False';
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* estado */
+const KEY='laboratorio-logica-v1';
+let state={name:'',done:{},sound:true};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(s&&typeof s==='object'){state.name=typeof s.name==='string'?s.name.slice(0,30):'';state.done=(s.done&&typeof s.done==='object')?s.done:{};state.sound=s.sound!==false;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+/* som e voz */
+let actx=null;
+function tone(freqs,dur,type){
+  if(!state.sound)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t0=actx.currentTime;
+    freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type||'triangle';o.frequency.value=f;
+      const st=t0+i*dur;g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(0.16,st+0.02);g.gain.exponentialRampToValueAtTime(0.0001,st+dur);
+      o.connect(g).connect(actx.destination);o.start(st);o.stop(st+dur+0.02);});}catch(e){}
+}
+const sfx={tap:()=>tone([660],0.06),ok:()=>tone([523,659,784],0.1),bad:()=>tone([240,190],0.14,'square'),win:()=>tone([523,659,784,1047],0.12),step:()=>tone([440],0.05)};
+function speak(text){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=0.95;speechSynthesis.speak(u);}catch(e){}}
+function confetti(){
+  if(reduced)return;
+  const box=h('div',{class:'confetti','aria-hidden':'true'});const cols=['#8D48E5','#FFC531','#2F7DF6','#16A365','#FF8A1F','#FF9EC7'];
+  for(let i=0;i<46;i++){const p=h('i');p.style.left=Math.random()*100+'vw';p.style.background=cols[i%cols.length];
+    p.style.setProperty('--dx',(Math.random()*160-80)+'px');p.style.animationDelay=(Math.random()*0.4)+'s';box.append(p);}
+  document.body.append(box);setTimeout(()=>box.remove(),2500);
+}
+function mascot(mood){
+  const mouth=mood==='bad'?'<path d="M42 70 Q50 64 58 70" stroke="#2A0D5C" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    :'<path d="M41 66 Q50 75 59 66" stroke="#2A0D5C" stroke-width="3.5" fill="#FF6F9F" stroke-linecap="round"/>';
+  const bulb=mood==='ok'?'<circle cx="86" cy="14" r="9" fill="#FFC531" stroke="#2A0D5C" stroke-width="3"/><rect x="82" y="22" width="8" height="5" rx="1.5" fill="#2A0D5C"/>':'';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('class','mascot');svg.setAttribute('aria-hidden','true');
+  svg.innerHTML='<circle cx="24" cy="26" r="13" fill="#8D48E5" stroke="#2A0D5C" stroke-width="4"/><circle cx="24" cy="26" r="6" fill="#FF9EC7"/>'+
+    '<circle cx="76" cy="26" r="13" fill="#8D48E5" stroke="#2A0D5C" stroke-width="4"/><circle cx="76" cy="26" r="6" fill="#FF9EC7"/>'+
+    '<circle cx="50" cy="55" r="35" fill="#8D48E5" stroke="#2A0D5C" stroke-width="4"/><ellipse cx="50" cy="66" rx="17" ry="13" fill="#FFF1D6"/>'+
+    '<circle cx="37" cy="48" r="5" fill="#2A0D5C"/><circle cx="38.6" cy="46.4" r="1.7" fill="#fff"/><circle cx="63" cy="48" r="5" fill="#2A0D5C"/><circle cx="64.6" cy="46.4" r="1.7" fill="#fff"/>'+
+    '<circle cx="27" cy="60" r="4.5" fill="#FF9EC7" opacity=".8"/><circle cx="73" cy="60" r="4.5" fill="#FF9EC7" opacity=".8"/><ellipse cx="50" cy="59" rx="4.5" ry="3.2" fill="#2A0D5C"/>'+mouth+bulb;
+  return svg;
+}
+
+/* realce de sintaxe Python (só para código escrito aqui, sempre escapado) */
+const KW=/^(if|elif|else|for|in|while|def|return|and|or|not|True|False|None)$/;
+const BI=/^(print|range|len|append)$/;
+function hl(src){
+  const re=/(#.*$)|("[^"]*"|'[^']*')|(\b\d+\b)|([A-Za-z_À-ÿ][\wÀ-ÿ]*)/g;
+  let out='',last=0,m;
+  while((m=re.exec(src))){
+    out+=esc(src.slice(last,m.index));
+    if(m[1])out+='<span class="c">'+esc(m[1])+'</span>';
+    else if(m[2])out+='<span class="s">'+esc(m[2])+'</span>';
+    else if(m[3])out+='<span class="n">'+m[3]+'</span>';
+    else{const w=m[4];out+=KW.test(w)?'<span class="k">'+w+'</span>':BI.test(w)?'<span class="b">'+w+'</span>':esc(w);}
+    last=re.lastIndex;
+  }
+  return out+esc(src.slice(last));
+}
+function codeEl(text){const c=h('code');c.innerHTML=hl(text)||' ';return c;}
+function codePanel(lines,title,onLine){
+  const rows=lines.map((l,i)=>h(onLine?'button':'div',{class:'cl',onclick:onLine?()=>onLine(i):null,'aria-label':onLine?'Linha '+(i+1)+': '+l.trim():null},h('span',{class:'cn','aria-hidden':'true'},i+1),codeEl(l)));
+  const el=h('div',{class:'code'},h('div',{class:'code-title'},h('span',{class:'dots3','aria-hidden':'true'},h('i'),h('i'),h('i')),title||'programa.py'),h('div',{class:'code-body'},rows));
+  return{el,rows,
+    active(i){rows.forEach((r,j)=>r.classList.toggle('on',j===i));},
+    set(i,text){rows[i].replaceChild(codeEl(text),rows[i].lastChild);},
+    flag(i,cls){rows[i].classList.remove(cls);void rows[i].offsetWidth;rows[i].classList.add(cls);}};
+}
+function memPanel(){
+  const list=h('div',{class:'mem-list'});
+  const el=h('div',{class:'mem'},h('div',{class:'lbl'},'Memória do computador'),list);
+  let vars={};
+  return{el,reset(){vars={};list.innerHTML='';},
+    update(delta){
+      for(const[k,v] of Object.entries(delta))vars[k]=v;
+      list.innerHTML='';
+      for(const[k,v] of Object.entries(vars)){
+        list.append(h('span',{class:'var'+(v==='True'?' t':v==='False'?' f':'')+(k in delta?' flash':'')},h('b',{},k),'=',v));
+      }}};
+}
+function consolePanel(){
+  const el=h('div',{class:'console','aria-live':'polite','aria-label':'Console'});
+  return{el,reset(){el.innerHTML='';el.append(h('span',{class:'prompt'},'>>> rodando...\n'));},
+    print(t){el.append(t+'\n');},idle(){el.innerHTML='';el.append(h('span',{class:'prompt'},'>>> esperando você rodar'));}};
+}
+async function runTrace(panel,mem,con,steps,speed){
+  mem.reset();con.reset();
+  for(const s of steps){
+    panel.active(s.l);
+    if(s.v)mem.update(s.v);
+    if(s.o!=null){con.print(s.o);sfx.step();}
+    await sleep(reduced?250:(speed||720));
+  }
+  panel.active(-1);
+}
+
+/* missões */
+const MISSIONS=[
+  {id:'vars',title:'Memória do computador',concept:'Variáveis',art:'x = 3',blurb:'Rastreie o valor de cada variável.',render:renderVars,
+   say:'Leia o código como se você fosse o computador. Pense no valor de cada variável, linha por linha, e escolha o que o print vai mostrar.'},
+  {id:'ifs',title:'Caminhos do if',concept:'if, elif, else',art:'if',blurb:'Descubra qual caminho o programa segue.',render:renderIfs,
+   say:'O computador testa as condições de cima para baixo e entra só no primeiro caminho verdadeiro. Qual print vai aparecer?'},
+  {id:'bool',title:'A porta do castelo',concept:'and, or, not',art:'and',blurb:'Combine condições como uma detetive.',render:renderBool,
+   say:'and precisa das duas coisas verdadeiras. or precisa de pelo menos uma. not troca verdadeiro por falso. A porta vai abrir?'},
+  {id:'loops',title:'Laços que repetem',concept:'for e while',art:'for',blurb:'Preveja o que um laço vai mostrar.',render:renderLoops,
+   say:'Um laço repete as linhas que estão com espaço na frente. Conte com cuidado quantas vezes ele roda.'},
+  {id:'parsons',title:'Monte o código',concept:'Ordem e indentação',art:'⇥',blurb:'Organize as linhas e os espaços.',render:renderParsons,
+   say:'As linhas do programa caíram e se misturaram. Toque nelas na ordem certa e use os botões de seta para dar o espaço da indentação.'},
+  {id:'bug',title:'Caça ao bug Python',concept:'Depuração',art:'bug',blurb:'Ache o erro e escolha o conserto.',render:renderBug,
+   say:'Leia o que deu errado, toque na linha com o bug e escolha o conserto. Bug não é fracasso, é uma pista!'}
+];
+
+const app=$('#app');
+function doneCount(){return MISSIONS.filter(m=>state.done[m.id]).length;}
+function updateHud(){$('#score').textContent='⭐ '+doneCount()+' de '+MISSIONS.length;
+  const b=$('#soundBtn');b.textContent=state.sound?'🔈':'🔇';b.setAttribute('aria-label',state.sound?'Som ligado':'Som desligado');}
+$('#soundBtn').addEventListener('click',()=>{state.sound=!state.sound;save();updateHud();if(state.sound)sfx.tap();});
+function go(view){
+  try{speechSynthesis.cancel();}catch(e){}
+  app.innerHTML='';
+  if(view==='home')renderHome();else if(view==='cert')renderCert();else renderMission(MISSIONS.find(m=>m.id===view));
+  updateHud();window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
+}
+
+function renderHome(){
+  const greet=h('p');
+  const setGreet=()=>{greet.textContent=(state.name?'Oi, '+state.name+'! ':'Oi, programadora! ')+'Você já escreve Python. Agora é hora de pensar como o computador: rastrear variáveis, escolher caminhos, montar laços e caçar bugs.';};
+  setGreet();
+  const input=h('input',{id:'nome',type:'text',maxlength:'30',autocomplete:'off',placeholder:'Escreva aqui',value:state.name});
+  input.addEventListener('input',()=>{state.name=input.value.trim().slice(0,30);save();setGreet();});
+  const trail=h('div',{class:'trail'});
+  MISSIONS.forEach((m,i)=>{const d=!!state.done[m.id];
+    trail.append(h('button',{class:'tile'+(d?' done':''),onclick:()=>{sfx.tap();go(m.id);}},
+      h('span',{class:'num'},(i+1)+'/6'),h('span',{class:'art','aria-hidden':'true'},m.art),
+      h('span',{class:'chip'},m.concept),h('h3',{},m.title),h('p',{},m.blurb),
+      h('span',{class:'status'},d?'★ Missão cumprida':'☆ Começar')));});
+  const left=MISSIONS.length-doneCount();
+  app.append(
+    h('section',{class:'card hero'},mascot('ok'),h('div',{},h('h1',{},'Laboratório da ',h('em',{},'Lógica')),greet,
+      h('div',{class:'name-field'},h('label',{for:'nome'},'Seu nome de programadora'),input))),
+    h('div',{class:'section-label'},'As missões',h('small',{},'Todas usam Python de verdade')),trail,
+    h('section',{class:'card cert-tile'},h('div',{},h('h3',{style:'font-size:22px'},'Certificado de programadora'),h('p',{},left?('Faltam '+left+' missões para liberar.'):'Tudo pronto! Seu certificado está liberado.')),
+      h('button',{class:'btn purple',disabled:left>0,onclick:()=>go('cert')},'Ver certificado')));
+}
+
+function renderMission(m){
+  const idx=MISSIONS.indexOf(m);
+  const sayBox=h('div',{class:'say',role:'status','aria-live':'polite'});
+  function say(text,mood){sayBox.className='say'+(mood?' '+mood:'');sayBox.innerHTML='';sayBox.append(mascot(mood),h('p',{},text));}
+  say('Vamos lá! Leia o código com calma.',null);
+  const nextWrap=h('div',{class:'next-wrap'});const stage=h('div',{class:'stage'});
+  app.append(h('section',{class:'card'},
+    h('div',{class:'mission-head'},
+      h('div',{class:'row'},h('button',{class:'btn white small',onclick:()=>go('home')},'← Missões'),h('span',{class:'chip'},'Missão '+(idx+1)),h('span',{class:'chip code'},m.concept)),
+      h('h2',{},m.title),
+      h('div',{class:'instr'},h('button',{class:'icon-btn','aria-label':'Ouvir a explicação',onclick:()=>speak(m.say)},'🔊'),h('p',{},m.say))),
+    stage),sayBox,nextWrap);
+  m.render({stage,say,complete(){
+    state.done[m.id]=true;save();updateHud();sfx.win();confetti();
+    nextWrap.innerHTML='';const nxt=MISSIONS[idx+1];const all=doneCount()===MISSIONS.length;
+    if(all)nextWrap.append(h('span',{style:'font-weight:800'},'Todas as missões cumpridas!'));
+    nextWrap.append(nxt?h('button',{class:'btn',onclick:()=>go(nxt.id)},'Próxima missão →')
+      :h('button',{class:'btn purple',onclick:()=>go(all?'cert':'home')},all?'Ver meu certificado ★':'Voltar às missões'));
+  }});
+}
+
+/* motor das missões "preveja a saída" */
+function predictMission(ctx,R,onDone){
+  let r=0,busy=false;
+  const dots=h('div',{class:'dots','aria-hidden':'true'});const area=h('div',{class:'stage'});
+  ctx.stage.append(dots,area);
+  function drawDots(){dots.innerHTML='';R.forEach((_,i)=>dots.append(h('i',{class:i<r?'on':i===r?'now':''})));}
+  function draw(){
+    busy=false;drawDots();area.innerHTML='';
+    const c=R[r];const panel=codePanel(c.code,c.title);const mem=memPanel();const con=consolePanel();con.idle();
+    const watch=h('button',{class:'btn white small',onclick:async()=>{if(busy)return;busy=true;watch.disabled=true;await runTrace(panel,mem,con,c.steps);busy=false;watch.disabled=false;}},'▶ Ver o computador rodar');
+    watch.hidden=true;
+    const actions=h('div',{class:'row'},watch);
+    const outs=h('div',{class:'outs'});
+    shuffle(c.opts).forEach(o=>{const b=h('button',{class:'out-opt','aria-label':'Resposta: '+o.replace(/\n/g,', ')},o);
+      b.addEventListener('click',async()=>{
+        if(busy)return;
+        if(o===c.ans){busy=true;sfx.ok();b.classList.add('right');[...outs.children].forEach(x=>x.disabled=true);watch.hidden=true;
+          ctx.say(c.why||'Acertou! Veja o computador rodando para conferir.','ok');
+          await runTrace(panel,mem,con,c.steps);
+          r++;
+          if(r<R.length){actions.append(h('button',{class:'btn purple',onclick:draw},'Próximo código →'));}
+          else{drawDots();ctx.complete();if(onDone)onDone(area);}
+        }else{sfx.bad();b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');watch.hidden=false;
+          ctx.say('Ainda não. '+c.tip+' Se quiser, aperte "Ver o computador rodar".','bad');}
+      });outs.append(b);});
+    area.append(h('div',{class:'lab'},panel.el,h('div',{class:'side'},mem.el,h('div',{class:'lbl'},'Console'),con.el)),
+      h('div',{class:'lbl'},c.ask||'O que aparece no console?'),outs,actions);
+    ctx.say('Código '+(r+1)+' de '+R.length+'. Rode o programa na sua cabeça primeiro.',null);
+  }
+  draw();
+}
+
+/* 1. variáveis */
+function renderVars(ctx){
+  predictMission(ctx,[
+    {title:'moedas.py',code:['moedas = 3','moedas = moedas + 2','moedas = moedas * 2','print(moedas)'],
+     steps:[{l:0,v:{moedas:'3'}},{l:1,v:{moedas:'5'}},{l:2,v:{moedas:'10'}},{l:3,o:'10'}],
+     opts:['10','7','5','moedas'],ans:'10',tip:'A variável guarda o valor novo a cada linha. Primeiro 3, depois...',why:'Isso! 3, depois 5, depois 10. A variável muda a cada linha.'},
+    {title:'troca.py',code:['a = "🍎"','b = "🍌"','a = b','print(a, b)'],
+     steps:[{l:0,v:{a:'"🍎"'}},{l:1,v:{b:'"🍌"'}},{l:2,v:{a:'"🍌"'}},{l:3,o:'🍌 🍌'}],
+     opts:['🍌 🍌','🍌 🍎','🍎 🍌'],ans:'🍌 🍌',tip:'a = b copia o valor de b para dentro de a. O b não muda!',why:'Isso! a = b não troca, ele copia. A maçã sumiu da memória.'},
+    {title:'saudacao.py',code:['def saudacao(nome):','    return "Oi, " + nome + "!"','mensagem = saudacao("Ana")','print(mensagem)'],
+     steps:[{l:0,v:{saudacao:'função'}},{l:2},{l:1,v:{nome:'"Ana"'}},{l:2,v:{mensagem:'"Oi, Ana!"'}},{l:3,o:'Oi, Ana!'}],
+     opts:['Oi, Ana!','Oi, nome!','saudacao("Ana")'],ans:'Oi, Ana!',tip:'Quando a função é chamada, nome passa a valer "Ana".',why:'Isso! A função recebeu "Ana" no lugar de nome e devolveu a frase pronta.'},
+    {title:'pets.py',code:['pets = ["gato", "cão", "peixe"]','pets.append("hamster")','print(len(pets), pets[0])'],
+     steps:[{l:0,v:{pets:'["gato", "cão", "peixe"]'}},{l:1,v:{pets:'["gato", "cão", "peixe", "hamster"]'}},{l:2,o:'4 gato'}],
+     opts:['4 gato','3 gato','4 cão','4 hamster'],ans:'4 gato',tip:'append coloca mais um no fim da lista. E no Python a contagem das posições começa no 0.',why:'Isso! Ficaram 4 pets, e a posição 0 é a primeira da lista.'}
+  ]);
+}
+
+/* 2. if / elif / else */
+function tempRound(t){
+  const code=['temperatura = '+t,'if temperatura > 30:','    print("Piscina!")','elif temperatura > 20:','    print("Parque!")','else:','    print("Casaco!")'];
+  const s=[{l:0,v:{temperatura:String(t)}},{l:1,v:{'temperatura > 30':py(t>30)}}];let ans;
+  if(t>30){s.push({l:2,o:'Piscina!'});ans='Piscina!';}
+  else{s.push({l:3,v:{'temperatura > 20':py(t>20)}});
+    if(t>20){s.push({l:4,o:'Parque!'});ans='Parque!';}else{s.push({l:5},{l:6,o:'Casaco!'});ans='Casaco!';}}
+  const edge=t===30||t===20;
+  return{title:'clima.py',code,steps:s,opts:['Piscina!','Parque!','Casaco!'],ans,
+    tip:edge?t+' é maior que '+t+'? Cuidado: igual não é maior!':'Teste as condições de cima para baixo e pare na primeira verdadeira.',
+    why:edge?'Isso! '+t+' > '+t+' é False, porque igual não é maior. Você pegou o caso de borda!':'Isso! O computador para no primeiro caminho verdadeiro.'};
+}
+function renderIfs(ctx){
+  predictMission(ctx,[tempRound(35),tempRound(25),tempRound(30),tempRound(20)],area=>{
+    const panel=codePanel(tempRound(25).code,'clima.py — teste você mesma');const out=h('output',{for:'temp'},'25');
+    const con=h('div',{class:'console'});
+    const slider=h('input',{type:'range',id:'temp',min:'0',max:'45',value:'25','aria-label':'Temperatura'});
+    function upd(){const t=+slider.value;out.textContent=t+' graus';panel.set(0,'temperatura = '+t);
+      const line=t>30?2:t>20?4:6;panel.active(line);con.textContent='>>> '+(t>30?'Piscina!':t>20?'Parque!':'Casaco!');}
+    slider.addEventListener('input',upd);upd();
+    area.append(h('div',{class:'play'},h('div',{class:'lbl'},'Laboratório livre: mude a temperatura'),h('div',{class:'row'},h('span',{style:'font-weight:800'},'Temperatura:'),out),slider,panel.el,con));
+  });
+}
+
+/* 3. and / or / not */
+function doorRound(k,d,l){
+  const code=['tem_chave = '+py(k),'e_dia = '+py(d),'tem_lanterna = '+py(l),'if tem_chave and (e_dia or tem_lanterna):','    print("A porta abriu!")','else:','    print("Porta trancada")'];
+  const inner=d||l,all=k&&inner;
+  const s=[{l:0,v:{tem_chave:py(k)}},{l:1,v:{e_dia:py(d)}},{l:2,v:{tem_lanterna:py(l)}},{l:3,v:{'(e_dia or tem_lanterna)':py(inner)}},{l:3,v:{'condição':py(all)}}];
+  if(all)s.push({l:4,o:'A porta abriu!'});else s.push({l:5},{l:6,o:'Porta trancada'});
+  return{title:'castelo.py',code,steps:s,opts:['A porta abriu!','Porta trancada'],ans:all?'A porta abriu!':'Porta trancada',
+    tip:'Resolva primeiro o que está dentro dos parênteses. Depois veja: tem_chave and ... precisa dos dois verdadeiros.',
+    why:all?'Isso! Tem chave e (é dia ou tem lanterna), então abriu.':(!k?'Isso! Sem chave, o and já é False, não importa o resto.':'Isso! Nem é dia, nem tem lanterna, então o or deu False.')};
+}
+function renderBool(ctx){
+  predictMission(ctx,[doorRound(true,false,true),doorRound(false,true,true),doorRound(true,false,false),doorRound(true,true,false),
+    {title:'recreio.py',code:['chovendo = True','tem_bola = True','if not chovendo and tem_bola:','    print("Futebol!")','else:','    print("Videogame!")'],
+     steps:[{l:0,v:{chovendo:'True'}},{l:1,v:{tem_bola:'True'}},{l:2,v:{'not chovendo':'False'}},{l:2,v:{'condição':'False'}},{l:4},{l:5,o:'Videogame!'}],
+     opts:['Futebol!','Videogame!'],ans:'Videogame!',tip:'not chovendo vira o contrário. Se chovendo é True, not chovendo é...',why:'Isso! not True é False, então o and deu False e foi para o else.'}]);
+}
+
+/* 4. laços */
+function renderLoops(ctx){
+  const a=[];for(let i=2;i<10;i+=2)a.push({l:0,v:{i:String(i)}},{l:1,o:String(i)});
+  const b=[{l:0,v:{total:'0'}}];let t=0;for(let n=1;n<5;n++){t+=n;b.push({l:1,v:{n:String(n)}},{l:2,v:{total:String(t)}});}b.push({l:3,o:'10'});
+  const c=[];for(let i=1;i<4;i++)c.push({l:0,v:{i:String(i)}},{l:1,o:'⭐'.repeat(i)});
+  const d=[{l:0,v:{vidas:'3'}}];for(let v=3;v>0;v--)d.push({l:1,v:{'vidas > 0':'True'}},{l:2,o:'Jogando...'},{l:3,v:{vidas:String(v-1)}});
+  d.push({l:1,v:{'vidas > 0':'False'}},{l:4,o:'Game over'});
+  predictMission(ctx,[
+    {title:'pares.py',code:['for i in range(2, 10, 2):','    print(i)'],steps:a,
+     opts:['2\n4\n6\n8','2\n4\n6\n8\n10','2\n3\n4\n5\n6\n7\n8\n9'],ans:'2\n4\n6\n8',tip:'range(início, fim, passo): começa no 2, pula de 2 em 2 e para ANTES do 10.',why:'Isso! O range para antes do 10.'},
+    {title:'soma.py',code:['total = 0','for n in range(1, 5):','    total = total + n','print(total)'],steps:b,
+     opts:['10','15','4','1\n3\n6\n10'],ans:'10',tip:'n vale 1, 2, 3 e 4. E o print está sem espaço, fora do laço: só roda no final.',why:'Isso! 1 + 2 + 3 + 4 = 10, e o print roda uma vez só, depois do laço.'},
+    {title:'estrelas.py',code:['for i in range(1, 4):','    print("⭐" * i)'],steps:c,
+     opts:['⭐\n⭐⭐\n⭐⭐⭐','⭐⭐⭐\n⭐⭐⭐\n⭐⭐⭐','⭐\n⭐⭐\n⭐⭐⭐\n⭐⭐⭐⭐'],ans:'⭐\n⭐⭐\n⭐⭐⭐',tip:'Texto vezes número repete o texto. i vale 1, depois 2, depois 3.',why:'Isso! Uma escadinha de estrelas: 1, 2 e 3.'},
+    {title:'jogo.py',code:['vidas = 3','while vidas > 0:','    print("Jogando...")','    vidas = vidas - 1','print("Game over")'],steps:d,
+     ask:'Quantas vezes aparece "Jogando..." no console?',opts:['3 vezes','2 vezes','4 vezes','Nunca para'],ans:'3 vezes',tip:'Acompanhe as vidas: 3, 2, 1, 0. Quando chega no 0, a condição vidas > 0 fica falsa.',why:'Isso! O while roda com 3, 2 e 1 vidas. Com 0 ele para.'}
+  ]);
+}
+
+/* 5. Parsons (ordem e indentação) */
+function renderParsons(ctx){
+  const PZ=[
+    {title:'contar_macas.py',goal:'Monte um programa que conta quantas maçãs tem na lista.',
+     lines:[['frutas = ["maçã", "uva", "maçã", "pera"]',0],['contador = 0',0],['for fruta in frutas:',0],['if fruta == "maçã":',1],['contador = contador + 1',2],['print(contador)',0]],
+     orders:[[0,1,2,3,4,5],[1,0,2,3,4,5]],out:'2'},
+    {title:'dobro.py',goal:'Monte uma função que calcula o dobro dos pontos e mostra o resultado.',
+     lines:[['def dobro(numero):',0],['return numero * 2',1],['pontos = 5',0],['print(dobro(pontos))',0]],
+     orders:[[0,1,2,3],[2,0,1,3]],out:'10'}];
+  let p=0;
+  const dots=h('div',{class:'dots','aria-hidden':'true'});const area=h('div',{class:'stage'});ctx.stage.append(dots,area);
+  function draw(){
+    dots.innerHTML='';PZ.forEach((_,i)=>dots.append(h('i',{class:i<p?'on':i===p?'now':''})));
+    area.innerHTML='';const P=PZ[p];let pool=shuffle(P.lines.map((_,i)=>i));let placed=[];let locked=false;
+    const prog=h('ol',{class:'pz-prog','aria-label':'Seu programa'});const poolEl=h('div',{class:'pz-pool'});
+    const con=h('div',{class:'console'});con.textContent='>>> esperando você rodar';
+    const check=h('button',{class:'btn',onclick:doCheck},'▶ Rodar programa');const actions=h('div',{class:'row'},check);
+    function tool(label,aria,fn){return h('button',{class:'tool','aria-label':aria,onclick:()=>{if(locked)return;sfx.tap();fn();drawLists();}},label);}
+    function drawLists(){
+      prog.innerHTML='';
+      placed.forEach((it,k)=>{const cw=h('span',{class:'codewrap'},h('span',{class:'ind',style:'width:'+(it.ind*2.2)+'em','aria-hidden':'true'}),codeEl(P.lines[it.i][0]));
+        prog.append(h('li',{class:'pz-row','aria-label':'Linha '+(k+1)+', '+it.ind+' níveis de espaço: '+P.lines[it.i][0]},cw,
+          h('span',{class:'tools'},
+            k>0?tool('↑','Subir linha',()=>{[placed[k-1],placed[k]]=[placed[k],placed[k-1]];}):null,
+            tool('⇤','Tirar espaço',()=>{it.ind=Math.max(0,it.ind-1);}),
+            tool('⇥','Dar espaço',()=>{it.ind=Math.min(3,it.ind+1);}),
+            tool('✕','Devolver linha',()=>{placed.splice(k,1);pool.push(it.i);}))));});
+      poolEl.innerHTML='';
+      pool.forEach((i,pi)=>{const b=h('button',{class:'pz-line','aria-label':'Adicionar: '+P.lines[i][0]},codeEl(P.lines[i][0]));
+        b.addEventListener('click',()=>{if(locked)return;sfx.tap();pool.splice(pi,1);placed.push({i,ind:0});drawLists();});poolEl.append(b);});
+      check.disabled=placed.length<P.lines.length||locked;
+    }
+    function doCheck(){
+      const seq=placed.map(x=>x.i);
+      let best=P.orders[0],bs=-1;P.orders.forEach(o=>{const sc=o.filter((v,i)=>v===seq[i]).length;if(sc>bs){bs=sc;best=o;}});
+      const rows=[...prog.children];let wrongPos=0,wrongInd=0;
+      placed.forEach((it,k)=>{rows[k].classList.remove('wrong','indent','right');
+        if(it.i!==best[k]){wrongPos++;rows[k].classList.add('wrong');}
+        else if(it.ind!==P.lines[it.i][1]){wrongInd++;rows[k].classList.add('indent');}
+        else rows[k].classList.add('right');});
+      if(!wrongPos&&!wrongInd){locked=true;check.disabled=true;sfx.ok();con.textContent='>>> '+P.out;
+        p++;
+        if(p<PZ.length){ctx.say('O programa rodou e mostrou '+P.out+'! Ordem e indentação perfeitas.','ok');actions.append(h('button',{class:'btn purple',onclick:draw},'Próximo programa →'));}
+        else{dots.innerHTML='';PZ.forEach(()=>dots.append(h('i',{class:'on'})));ctx.say('Você montou os dois programas! A indentação diz ao Python o que está DENTRO do for, do if e da função.','ok');ctx.complete();}
+        return;}
+      sfx.bad();con.textContent=wrongPos?'>>> Erro: o resultado saiu diferente':'>>> IndentationError';
+      const msg=[];if(wrongPos)msg.push(wrongPos+(wrongPos>1?' linhas em vermelho estão':' linha em vermelho está')+' no lugar errado');
+      if(wrongInd)msg.push(wrongInd+(wrongInd>1?' linhas em laranja precisam':' linha em laranja precisa')+' de outro espaço');
+      ctx.say('Quase! '+msg.join(' e ')+'. Pense: essa linha fica dentro de quem?','bad');
+    }
+    drawLists();
+    area.append(h('div',{class:'goal'},P.goal),h('div',{class:'lab'},
+      h('div',{class:'side'},h('div',{class:'lbl'},'Seu programa: '+P.title),prog,actions),
+      h('div',{class:'side'},h('div',{class:'lbl'},'Linhas misturadas'),poolEl,h('div',{class:'lbl'},'Console'),con)));
+    ctx.say('Programa '+(p+1)+' de '+PZ.length+'. Use ⇥ para dar espaço e ⇤ para tirar.',null);
+  }
+  draw();
+}
+
+/* 6. caça ao bug */
+function renderBug(ctx){
+  const R=[
+    {title:'idade.py',code:['idade = 8','if idade = 8:','    print("Você tem 8 anos!")'],bug:1,symptom:'O Python mostrou SyntaxError (erro de escrita) na linha 2.',
+     fixes:[['if idade == 8:',true],['if idade = = 8:',false],['if idade 8:',false]],hint:'Um = guarda um valor. Para comparar, o Python usa outro sinal.',after:'Você tem 8 anos!'},
+    {title:'contagem.py',code:['for numero in range(1, 10):','    print(numero)'],bug:0,symptom:'Era para mostrar de 1 até 10, mas o 10 não apareceu.',
+     fixes:[['for numero in range(1, 11):',true],['for numero in range(0, 10):',false],['for numero in range(10):',false]],hint:'O range para ANTES do último número.',after:'1\n2\n3\n...\n10'},
+    {title:'sem_fim.py',code:['contador = 1','while contador <= 3:','    print(contador)','    contador = contador - 1'],bug:3,symptom:'O programa não para nunca! Ele mostra 1, 0, -1, -2...',
+     fixes:[['    contador = contador + 1',true],['    contador = 1',false],['    contador = contador - 2',false]],hint:'Para o while parar, o contador precisa crescer até passar de 3.',after:'1\n2\n3'},
+    {title:'compras.py',code:['total = 0','for preco in [3, 5, 2]:','    total = total + preco','    print(total)'],bug:3,symptom:'Queríamos ver só o total final (10), mas apareceram 3, 8 e 10.',
+     fixes:[['print(total)',true],['    print(preco)',false],['    print(total * 3)',false]],hint:'Toda linha com espaço na frente fica DENTRO do for e se repete.',after:'10'}];
+  let r=0;
+  const dots=h('div',{class:'dots','aria-hidden':'true'});const area=h('div',{class:'stage'});ctx.stage.append(dots,area);
+  function draw(){
+    dots.innerHTML='';R.forEach((_,i)=>dots.append(h('i',{class:i<r?'on':i===r?'now':''})));
+    area.innerHTML='';const c=R[r];let found=false;
+    const fixes=h('div',{class:'outs'});const actions=h('div',{class:'row'});
+    const con=h('div',{class:'console'});con.textContent='>>> '+(r===0?'SyntaxError: invalid syntax':'(saída com problema)');
+    const panel=codePanel(c.code,c.title,i=>{
+      if(found)return;
+      if(i===c.bug){found=true;sfx.ok();panel.flag(i,'found');ctx.say('Achou o bug! Agora escolha o conserto certo.','ok');
+        fixes.innerHTML='';
+        shuffle(c.fixes).forEach(f=>{const fb=h('button',{class:'out-opt','aria-label':'Conserto: '+f[0].trim()},codeEl(f[0]));
+          fb.addEventListener('click',()=>{
+            if(fixes.dataset.done)return;
+            if(f[1]){fixes.dataset.done='1';sfx.ok();fb.classList.add('right');[...fixes.children].forEach(x=>x.disabled=true);
+              panel.set(i,f[0]);panel.rows[i].classList.remove('found');panel.rows[i].classList.add('fixed');con.textContent='>>> '+c.after.replace(/\n/g,'\n>>> ');
+              r++;
+              if(r<R.length){ctx.say('Bug consertado! Veja no console como ficou a saída.','ok');actions.append(h('button',{class:'btn purple',onclick:draw},'Próximo bug →'));}
+              else{dots.innerHTML='';R.forEach(()=>dots.append(h('i',{class:'on'})));ctx.say('Caçadora de bugs! Você leu o sintoma, achou a linha e consertou. É assim que programadoras trabalham.','ok');ctx.complete();}
+            }else{sfx.bad();fb.classList.remove('wrong');void fb.offsetWidth;fb.classList.add('wrong');ctx.say('Esse conserto ainda deixa o programa errado. Pense no sintoma de novo.','bad');}
+          });fixes.append(fb);});
+      }else{sfx.bad();panel.flag(i,'wrong');ctx.say('Essa linha está certa. Dica: '+c.hint,'bad');}
+    });
+    area.append(h('div',{class:'symptom'},h('span',{},'O que aconteceu'),c.symptom),
+      h('div',{class:'lab'},panel.el,h('div',{class:'side'},h('div',{class:'lbl'},'Console'),con)),
+      h('div',{class:'lbl'},'Toque na linha com bug, depois escolha o conserto'),fixes,actions);
+    ctx.say('Bug '+(r+1)+' de '+R.length+'. Leia o que aconteceu antes de procurar.',null);
+  }
+  draw();
+}
+
+/* certificado */
+function renderCert(){
+  const all=doneCount()===MISSIONS.length;
+  const date=new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+  const name=h('div',{class:'who'});name.textContent=state.name||'Programadora';
+  const badges=h('div',{class:'badges'});
+  MISSIONS.forEach(m=>badges.append(h('span',{class:'badge'+(state.done[m.id]?'':' off')},(state.done[m.id]?'★ ':'☆ ')+m.concept)));
+  const sure=h('div');
+  const resetBtn=h('button',{class:'btn white small',onclick:()=>{sure.innerHTML='';sure.append(h('div',{class:'row'},h('span',{style:'font-weight:800'},'Apagar as estrelas e começar de novo?'),
+    h('button',{class:'btn small',onclick:()=>{state.done={};save();go('home');}},'Sim, recomeçar'),h('button',{class:'btn white small',onclick:()=>{sure.innerHTML='';}},'Não')));}},'↺ Recomeçar o laboratório');
+  app.append(h('div',{class:'row'},h('button',{class:'btn white small',onclick:()=>go('home')},'← Missões')),
+    h('section',{class:'card cert'},mascot('ok'),
+      h('span',{class:'eyebrow'},all?'Certificado de programadora Python':'Certificado em construção'),
+      h('h2',{},'Laboratório da Lógica'),h('p',{},'Este certificado mostra que'),name,
+      h('p',{},all?'completou as 6 missões de lógica com Python: variáveis, if/elif/else, and/or/not, for e while, indentação e depuração de bugs.':'está no meio do laboratório. Volte às missões para ganhar todas as estrelas.'),
+      badges,
+      h('div',{class:'sign'},
+        h('div',{},h('span',{class:'line-s'}),h('b',{},'EdTech Paula Peclat'),h('span',{},'Educação Tecnológica')),
+        h('div',{},h('span',{class:'line-s'}),h('b',{},'Profe Paula'),h('span',{},date)))),
+    h('div',{class:'family'},'Desafio para casa: escreva no Python um programa com um if e um for que ajude alguém da sua família. Depois mostre para a Profe Paula!'),
+    h('div',{class:'row'},resetBtn),sure);
+  if(all){sfx.win();confetti();}
+}
+
+go('home');
+})();
+</script>
+
+</body>
+</html>
