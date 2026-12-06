@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rastreador Solar · Robótica com micro:bit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday (Solar) learning for a 9-11 year old: bright, clear, never childish in the working parts
+   IDEA the micro:bit's own world: one system told three ways at once, device, flowchart and blocks
+   PICTURE the live system: micro:bit, flowchart and blocks side by side, lighting up together
+   COLOUR white ground, ink #1d1b26, EdTech pink yellow blue green purple, MakeCode drawer colours for blocks; night #14121c
+   TYPE Fredoka for titles, buttons and blocks + Nunito for text
+   LAYOUT top bar, five tabs, one area at a time; three columns above 1100px, stacked below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14121c);--ink:light-dark(#1d1b26,#f3f0fa);--soft:light-dark(#f6f4fb,#1f1c2b);--line:light-dark(#e4e0ee,#34304a);--mut:light-dark(#5d5873,#b9b3cf);--rosa:#FF4FA3;--am:#FFC83D;--az:#3D8BFF;--vd:#2EC27E;--rx:#7B3FE4;--accent:#7B3FE4;--glow:#FFC83D}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:hidden;overflow-x:clip}
+h1,h2,h3,h4,button{font-family:Fredoka,Nunito,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* regra de organização: camelCase */
+.org{margin:6px 0 18px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start;border:3px solid #DC143C;background:var(--soft)}
+@media(max-width:900px){.org{grid-template-columns:minmax(0,1fr)}}
+.org .tag{display:inline-block;font:700 12px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;letter-spacing:.06em;background:#DC143C;color:#fff;border-radius:8px;padding:3px 10px}
+.org h3{margin:8px 0 4px;font-size:22px}
+.org .sub{margin:0 0 10px;color:var(--mut)}
+.camel{display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap;gap:0;margin:6px 0 4px;padding:10px 6px 4px;background:var(--bg);border:1px solid var(--line);border-radius:16px;min-height:118px}
+.camel .w{display:flex;flex-direction:column;align-items:center}
+.camel .hump{height:46px;display:flex;align-items:flex-end}
+.camel .hump svg{width:58px;height:44px}
+.camel .lt{font:700 clamp(26px,5vw,40px)/1 "Courier New",Consolas,Menlo,monospace;padding:4px 0 8px;white-space:pre}
+.camel .lo{color:var(--ink)}
+.camel .up{color:#fff;background:#DC143C;border-radius:8px;padding:2px 4px}
+.camel .rest{color:var(--ink)}
+.capt{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.capt span{font:700 12.5px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;border-radius:999px;padding:3px 10px;background:var(--bg);border:1px solid var(--line)}
+.capt span b{color:#DC143C}
+.rules3{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rules3 li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.rules3 .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 16px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#fff;background:#DC143C}
+.rules3 code,.okno code,.jsrow code,.chkout code{font:700 15px "Courier New",Consolas,Menlo,monospace}
+.okno{display:grid;gap:6px;margin:0 0 12px}
+.okno div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;border-radius:12px;padding:7px 10px;border:2px solid}
+.okno .y{border-color:#2EC27E;background:light-dark(#eafaf1,#14261c)}
+.okno .x{border-color:#FF4FA3;background:light-dark(#fff0f7,#2a1422)}
+.okno i{font-style:normal;font:700 18px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;text-align:center}
+.okno .y i{color:#1a9a5c}.okno .x i{color:#d6337f}
+.okno small{display:block;color:var(--mut);font-size:13px}
+.chk{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+.chk label{font:700 14px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;display:block;margin-bottom:6px}
+.chk input{width:100%;box-sizing:border-box;font:700 18px "Courier New",Consolas,Menlo,monospace;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--soft);color:var(--ink)}
+.chk input.good{border-color:#2EC27E}.chk input.bad{border-color:#FF4FA3}
+.chkout{margin:8px 0 0;min-height:24px;font-weight:700}
+.jsrow{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:10px}
+.jsrow div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+.jsrow b{font:700 13px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+details.js{margin-top:10px}
+details.js summary{cursor:pointer;font:700 14px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+
+/* aba desenhe */
+.orgf,.drawp{margin:0 0 20px}
+.orgf{border:3px solid #7B3FE4}
+.drawp{border:3px solid #3D8BFF}
+.orgf .tag,.drawp .tag{display:inline-block;font:700 12px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;letter-spacing:.06em;background:#7B3FE4;color:#fff;border-radius:8px;padding:3px 10px}
+.drawp .tag.az{background:#3D8BFF}
+.orgf h3,.drawp h3{margin:8px 0 0;font-size:22px}
+.orgf-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.orgf-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.orgf-grid{grid-template-columns:minmax(0,1fr)}}
+.fstage{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px;position:relative}
+.fstage svg{width:100%;height:auto;display:block}
+.fstate{margin:0 0 4px;text-align:center;font:700 16px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+.fstate.ok{color:#1a9a5c}
+#fSvg .fn text{font:600 13px Nunito,"Segoe UI",system-ui,Arial,sans-serif;fill:#1d1b26}
+#fSvg .lab{font:700 12px Fredoka,"Segoe UI",system-ui,Arial,sans-serif}
+.frules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.frules li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border:2px solid #FF4FA3;border-radius:12px;padding:8px 10px;transition:border-color .4s,background .4s}
+.frules li i{font-style:normal;font:700 18px Fredoka,"Segoe UI",system-ui,Arial,sans-serif;color:#d6337f;text-align:center}
+.frules li.ok{border-color:#2EC27E;background:light-dark(#eafaf1,#14261c)}
+.frules li.ok i{color:#1a9a5c}
+.frules small{display:block;color:var(--mut);font-size:13px}
+.dmodes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.dmodes button{font:700 14px Fredoka,"Segoe UI",system-ui,Arial,sans-serif;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer;min-height:42px}
+.dmodes button[aria-selected=true]{border-color:#3D8BFF;background:#3D8BFF;color:#fff}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.dask{margin:0 0 8px;font:700 19px Fredoka,"Segoe UI",system-ui,Arial,sans-serif}
+.dask b{color:#3D8BFF}
+.dchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.dchips button{display:flex;align-items:center;gap:6px;font:700 13px Fredoka,"Segoe UI",system-ui,Arial,sans-serif;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 10px;cursor:pointer;min-height:40px}
+.dchips button svg{width:34px;height:20px}
+.dchips button[aria-pressed=true]{border-color:#3D8BFF;box-shadow:0 0 0 3px rgba(61,139,255,.25)}
+.dpad{position:relative;border-radius:16px;overflow:hidden;border:3px dashed #3D8BFF;background:#fff;background-image:radial-gradient(#d9e6ff 1.4px,transparent 1.4px);background-size:22px 22px}
+.dpad canvas{display:block;width:100%;height:340px;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.dhint{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#9aa7c2;font:700 20px Fredoka,"Segoe UI",system-ui,Arial,sans-serif;pointer-events:none}
+.dfb{min-height:28px;margin:10px 0 0;font-weight:700;font-size:17px}
+.dfb.ok{color:#1a9a5c}.dfb.no{color:#d6337f}
+.dhow{display:grid;gap:8px}
+.dhow div{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+.dhow div.cur{border:2px solid #3D8BFF}
+.dhow svg{width:58px;height:34px}
+.dhow b{font-family:Fredoka,"Segoe UI",system-ui,Arial,sans-serif}
+.dscore{font:700 15px Fredoka,"Segoe UI",system-ui,Arial,sans-serif;margin:12px 0 0}
+
+
+</style>
+</head>
+<body>
+<style>
+.top{background:#121019;color:#fff;padding:14px max(4vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pp{width:42px;height:42px;border-radius:50%;background:#000;border:2px solid #fff;display:grid;place-items:center;font:700 22px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--am);position:relative;flex:none}
+.pp i{position:absolute;font-style:normal;color:var(--rx);font-size:13px;left:18px;top:11px}
+.brand b{display:block;font-family:Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;font-weight:600}
+.brand span{font-size:13px;color:#cfc8e6}
+.dots{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle}
+.dots i{width:7px;height:7px;border-radius:50%}
+.top h1{font-size:clamp(20px,3vw,28px);margin:0 0 0 auto;font-weight:700;line-height:1.05}
+.stars{background:rgba(255,255,255,.12);border-radius:99px;padding:6px 14px;font:600 15px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;white-space:nowrap}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--soft)}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);font:600 15px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;padding:10px 16px;border-radius:99px;border:2px solid var(--line);background:var(--bg);min-height:44px;display:flex;align-items:center;gap:6px}
+.tabs a[aria-current=page]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs a .ok{width:18px;height:18px;border-radius:50%;background:var(--vd);color:#fff;font-size:12px;display:grid;place-items:center}
+main{max-width:1280px;margin:0 auto;padding:22px max(4vw,16px) 56px}
+main>section{display:none}
+main>section.on{display:block}
+h2.t{font-size:clamp(26px,3.4vw,36px);line-height:1.05;margin:0 0 6px;letter-spacing:-.01em}
+.lead{color:var(--mut);margin:0 0 18px;max-width:72ch}
+.btn{font:600 16px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;border:0;border-radius:14px;padding:12px 18px;min-height:46px;cursor:pointer;background:var(--accent);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.ghost{background:var(--soft);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--az);outline-offset:2px}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:16px}
+.say{background:light-dark(#fff6dc,#2b2414);border-left:5px solid var(--am);border-radius:12px;padding:10px 14px;margin:12px 0;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.small{font-size:14px;color:var(--mut)}
+.col-h{font:700 13px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--mut);margin:0 0 8px;letter-spacing:.02em}
+/* blocks */
+.ws{background:light-dark(#f3f2f8,#1b1926);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.mkc{border-radius:10px;padding:7px 10px 10px;color:#fff;font:600 14px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;transition:box-shadow .2s,transform .2s;width:fit-content;max-width:100%}
+.mkc>.in{margin:6px 0 0 14px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.mk{font:600 14px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#fff;display:inline-block;border-radius:8px;padding:6px 10px;transition:box-shadow .2s,transform .2s}
+.slot{display:inline-block;background:rgba(255,255,255,.92);color:#222;border-radius:99px;padding:0 8px;margin:0 2px}
+.cm{font:700 12px Nunito;background:#fff6c2;color:#4a3b00;border-radius:6px;padding:2px 6px;display:block;width:fit-content;margin-bottom:5px}
+.hl{box-shadow:0 0 0 3px var(--glow),0 0 16px var(--glow);transform:translateX(3px)}
+.dim{opacity:.35}
+/* flowchart */
+.flowbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:8px}
+.flowbox svg{width:100%;height:auto;display:block}
+.flowbox g.nd>*:first-child{transition:stroke-width .2s,filter .2s}
+.flowbox g.nd.hl>*:first-child{stroke:var(--accent)!important;stroke-width:5!important;filter:drop-shadow(0 0 6px var(--accent))}
+.flowbox g.nd.hl{box-shadow:none;transform:none}
+.flowbox g.nd.dim{opacity:.3}
+</style>
+<header class="top">
+  <div class="pp">P<i>P</i></div>
+  <div class="brand"><b>Paula Peclat</b><span>EdTech <span class="dots"><i style="background:#FF4FA3"></i><i style="background:#FFC83D"></i><i style="background:#3D8BFF"></i><i style="background:#2EC27E"></i><i style="background:#7B3FE4"></i></span></span></div>
+  <h1>Missão Rastreador Solar</h1>
+  <div class="stars" id="stars">⭐ 0 / 11</div>
+</header>
+<nav class="tabs" id="tabs" aria-label="Áreas"></nav>
+<main>
+
+<style>
+.sys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+@media(max-width:1000px){.sys{grid-template-columns:minmax(0,1fr)}}
+.sys>div{display:flex;flex-direction:column}
+.sys>div>.stage,.sys>div>.flowbox,.sys>div>.ws{flex:1;min-height:560px}
+.sys .stage{display:flex;flex-direction:column;justify-content:center}
+.sys .flowbox{display:flex;align-items:center;justify-content:center}
+.sys .ws{justify-content:center}
+#wsSys .mk,#wsSys .mkc{font-size:13px}
+#wsSys .mkc>.in{margin-left:10px}
+.bl{display:inline-grid;grid-template-columns:repeat(5,7px);gap:2px;vertical-align:middle;margin-left:6px;background:rgba(0,0,0,.18);padding:3px;border-radius:3px}
+.bl i{width:7px;height:7px;border-radius:1px;background:rgba(0,0,0,.35)}
+.bl i.on{background:#fff}
+.dd{opacity:.75;font-size:.85em;margin-left:2px}
+.stage{background:linear-gradient(180deg,light-dark(#eaf3ff,#1a2240),light-dark(#fff,#14121c));border:1px solid var(--line);border-radius:22px;padding:14px}
+.mb{width:min(280px,100%);margin:0 auto;display:block}
+.leds{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:150px;margin:0 auto}
+.leds i{aspect-ratio:1;border-radius:4px;background:#3a3644}
+.leds i.on{background:#ff3b3b;box-shadow:0 0 10px #ff3b3b}
+.sign{display:inline-block;font:700 15px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;padding:8px 14px;border-radius:10px;border:3px solid #1d1b26;background:#fff;color:#1d1b26;transform:rotate(-3deg)}
+.sign.on{background:var(--rosa);color:#fff}
+.now{border-radius:16px;padding:14px 16px;background:#121019;color:#fff;margin-top:14px}
+.now b{color:var(--am);font-family:Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+.now .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;font-size:14px}
+@media(max-width:700px){.now .trio{grid-template-columns:minmax(0,1fr)}}
+.now .trio div{background:rgba(255,255,255,.08);border-radius:10px;padding:8px 10px}
+.now .trio span{display:block;font:700 12px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#cfc8e6}
+.rng{display:grid;grid-template-columns:104px minmax(0,1fr) 62px;gap:8px;align-items:center;margin:6px 0}
+.rng input{width:100%;accent-color:var(--accent);height:30px}
+.rng b{font:600 16px Fredoka,"Segoe UI",system-ui,Arial,sans-serif;text-align:right}
+.vars{display:grid;gap:4px;font-size:14px}
+.vars span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+.shake{animation:sh .5s}
+@keyframes sh{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px) rotate(-4deg)}40%{transform:translateX(10px) rotate(4deg)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+</style>
+<section id="sistema">
+  <div class="sys">
+    <div class="c1"><p class="col-h">1 · O RASTREADOR FAZ</p>
+      <div class="stage">
+        <svg viewBox="0 0 400 250" style="width:100%;display:block;border-radius:14px" role="img" aria-label="Girassol robô seguindo o Sol">
+          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#e8f6ff"/></linearGradient></defs>
+          <rect width="400" height="250" fill="url(#sky)"/><path d="M20 210 A180 180 0 0 1 380 210" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 8"/>
+          <g id="sun"><circle r="22" fill="#FFC83D"/><circle r="30" fill="#FFC83D" opacity=".25"/></g>
+          <rect y="210" width="400" height="40" fill="#2EC27E"/><rect x="194" y="150" width="12" height="62" fill="#2f8f4e"/>
+          <g id="head" transform="translate(200 150)"><path d="M0 -8V-40" stroke="#e0a400" stroke-width="4"/><path d="M-8 -36L0 -50L8 -36z" fill="#e0a400"/><rect x="-60" y="-8" width="120" height="16" rx="4" fill="#3D8BFF" stroke="#1d1b26" stroke-width="2"/><circle cx="-60" cy="0" r="8" fill="#FF4FA3" stroke="#1d1b26" stroke-width="2"/><circle cx="60" cy="0" r="8" fill="#FF4FA3" stroke="#1d1b26" stroke-width="2"/><text x="-60" y="-14" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d1b26">P1</text><text x="60" y="-14" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d1b26">P2</text></g>
+          <circle cx="200" cy="150" r="9" fill="#1d1b26"/><text x="214" y="182" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d1b26">P0 servo</text>
+          <text x="200" y="238" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-size="15" fill="#fff" id="angt">90°</text>
+        </svg>
+        <div class="rng"><label for="sunr">Sol</label><input type="range" id="sunr" min="0" max="100" value="50"><b id="sunv">meio</b></div>
+        <div class="rng"><label for="p1">P1 esquerda</label><input type="range" id="p1" min="0" max="1023" value="500"><b id="p1v">500</b></div>
+        <div class="rng"><label for="p2">P2 direita</label><input type="range" id="p2" min="0" max="1023" value="500"><b id="p2v">500</b></div>
+        <div class="row" style="justify-content:center;gap:14px;margin-top:8px"><div class="leds" id="leds" style="width:104px;background:#1c1b22;padding:8px;border-radius:10px"></div>
+          <div class="vars"><span>limite <b>50</b></span><span>luzEsquerda <b id="ve">500</b></span><span>luzDireita <b id="vd">500</b></span><span>servo <b id="vs">90°</b></span></div></div>
+        <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" id="reset">Recomeçar (ao iniciar)</button></div>
+      </div>
+    </div>
+    <div><p class="col-h">2 · O FLUXOGRAMA DESENHA</p><div class="flowbox" id="flowSys"><svg viewBox="0 0 720 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fluxograma do rastreador solar"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b5670"/></marker><marker id="arp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7B3FE4"/></marker></defs><g class="nd" id="n-inicio"><ellipse cx="240" cy="38" rx="70" ry="22" fill="#fff6dc" stroke="#1d1b26" stroke-width="1.6"/><text x="240" y="43" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#1d1b26">Início</text></g><path d="M240 60V88" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><g class="nd" id="n-limite"><rect x="115.0" y="86.0" width="250" height="56" rx="6" fill="#ecfaf3" stroke="#1d1b26" stroke-width="1.6"/><text x="240" y="111" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Guardar limite = 50</text><text x="240" y="129" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">diferença mínima para mexer</text></g><path d="M240 142V170" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><g class="nd" id="n-servo"><polygon points="114.0,168 380.0,168 366.0,228 100.0,228" fill="#eef5ff" stroke="#1d1b26" stroke-width="1.6"/><text x="240" y="195" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Servo no pino P0 em 90°</text><text x="240" y="213" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">(saída: olhando para frente)</text></g><path d="M240 228V262" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><g class="nd" id="n-ler"><polygon points="104.0,262 390.0,262 376.0,322 90.0,322" fill="#eef5ff" stroke="#1d1b26" stroke-width="1.6"/><text x="240" y="289" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Ler luz: esquerda P1 e direita P2</text><text x="240" y="307" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">(entrada: dois sensores LDR)</text></g><path d="M240 322V352" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><g class="nd" id="n-d1"><polygon points="100,402 240,352 380,402 240,452" fill="#f3edff" stroke="#7B3FE4" stroke-width="2"/><text x="240" y="399" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d1b26">Esquerda − Direita</text><text x="240" y="416" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d1b26">≥ 50 ?</text></g><path d="M380 402H432" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><text x="400" y="392" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#2EC27E">Sim</text><g class="nd" id="n-esq"><polygon points="444.0,372 660.0,372 646.0,432 430.0,432" fill="#fff0f6" stroke="#1d1b26" stroke-width="1.6"/><text x="545" y="399" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Servo 45° e mostrar /</text><text x="545" y="417" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">(vira para a esquerda)</text></g><path d="M240 452V492" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><text x="252" y="478" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#7B3FE4">Não</text><g class="nd" id="n-d2"><polygon points="100,542 240,492 380,542 240,592" fill="#f3edff" stroke="#7B3FE4" stroke-width="2"/><text x="240" y="539" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d1b26">Direita − Esquerda</text><text x="240" y="556" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d1b26">≥ 50 ?</text></g><path d="M380 542H432" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><text x="400" y="532" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#2EC27E">Sim</text><g class="nd" id="n-dir"><polygon points="444.0,512 660.0,512 646.0,572 430.0,572" fill="#fff0f6" stroke="#1d1b26" stroke-width="1.6"/><text x="545" y="539" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Servo 135° e mostrar \</text><text x="545" y="557" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">(vira para a direita)</text></g><path d="M660 402H690" fill="none" stroke="#7B3FE4" stroke-width="2.4"/><path d="M660 542H690V292H390" fill="none" stroke="#7B3FE4" stroke-width="2.4" marker-end="url(#arp)"/><path d="M240 592V622H40V292H90" fill="none" stroke="#7B3FE4" stroke-width="2.4" marker-end="url(#arp)"/><text x="252" y="612" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#7B3FE4">Não</text></svg></div></div>
+    <div><p class="col-h">3 · OS BLOCOS MANDAM</p><div class="ws" id="wsSys"></div></div>
+  </div>
+</section>
+
+<style>
+.sym2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.sym2{grid-template-columns:minmax(0,1fr)}}
+.symcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:560px){.symcards{grid-template-columns:minmax(0,1fr)}.symcards .tcard{aspect-ratio:4/5}}
+.symcards .tcard{flex:none;width:100%}
+.symcards .front .art svg{width:70%}
+.symcards .back{padding:12px;gap:5px}
+.symcards .back p{font-size:12px;line-height:1.3}
+.symcards .back .rm{font:700 14px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#FFC83D}
+.symcards .back .lb{font:700 10.5px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#cfc8e6;letter-spacing:.04em;display:block;margin-top:2px}
+#flowSym{position:sticky;top:12px}
+.sb{padding:12px 12px 14px;gap:7px}
+.sb .bh{display:flex;align-items:center;gap:8px}
+.sb .bh .mini svg{width:34px;height:20px;display:block}
+.sb .bh h3{font-size:18px}
+.sb .rimaB{background:#FFC83D;color:#1d1b26;font:700 13.5px/1.2 Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;border-radius:10px;padding:6px 9px;margin:0}
+.sb .rw{display:grid;grid-template-columns:50px minmax(0,1fr);gap:7px;align-items:start}
+.sb .tl{background:var(--k);color:#1d1b26;font:700 9.5px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;border-radius:6px;padding:4px 0;text-align:center;letter-spacing:.03em}
+.sb .rw p{font-size:12.5px;line-height:1.3;margin:0}
+.sb mark{background:none;color:#FFC83D;font-weight:800}
+.sb .cps{display:flex;flex-wrap:wrap;gap:4px}
+.sb .oc{display:inline-flex;align-items:center;gap:4px;font:600 11.5px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:rgba(255,255,255,.1);border-radius:6px;padding:2px 6px}
+.sb .oc svg{width:20px;height:12px}
+.sb .bp{font:600 11.5px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#fff;border-radius:6px;padding:2px 7px}
+.sb .bp.none{border:1px dashed rgba(255,255,255,.4);color:#cfc8e6}
+
+</style>
+<section id="simbolos">
+  <div class="sym2"><div class="symcards" id="symCards"></div><div><p class="col-h">ONDE APARECE NO RASTREADOR</p><div class="flowbox" id="flowSym"><svg viewBox="0 0 720 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fluxograma do rastreador solar"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b5670"/></marker><marker id="arp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7B3FE4"/></marker></defs><g class="nd" id="n-inicio"><ellipse cx="240" cy="38" rx="70" ry="22" fill="#fff6dc" stroke="#1d1b26" stroke-width="1.6"/><text x="240" y="43" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#1d1b26">Início</text></g><path d="M240 60V88" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><g class="nd" id="n-limite"><rect x="115.0" y="86.0" width="250" height="56" rx="6" fill="#ecfaf3" stroke="#1d1b26" stroke-width="1.6"/><text x="240" y="111" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Guardar limite = 50</text><text x="240" y="129" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">diferença mínima para mexer</text></g><path d="M240 142V170" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><g class="nd" id="n-servo"><polygon points="114.0,168 380.0,168 366.0,228 100.0,228" fill="#eef5ff" stroke="#1d1b26" stroke-width="1.6"/><text x="240" y="195" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Servo no pino P0 em 90°</text><text x="240" y="213" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">(saída: olhando para frente)</text></g><path d="M240 228V262" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><g class="nd" id="n-ler"><polygon points="104.0,262 390.0,262 376.0,322 90.0,322" fill="#eef5ff" stroke="#1d1b26" stroke-width="1.6"/><text x="240" y="289" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Ler luz: esquerda P1 e direita P2</text><text x="240" y="307" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">(entrada: dois sensores LDR)</text></g><path d="M240 322V352" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><g class="nd" id="n-d1"><polygon points="100,402 240,352 380,402 240,452" fill="#f3edff" stroke="#7B3FE4" stroke-width="2"/><text x="240" y="399" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d1b26">Esquerda − Direita</text><text x="240" y="416" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d1b26">≥ 50 ?</text></g><path d="M380 402H432" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><text x="400" y="392" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#2EC27E">Sim</text><g class="nd" id="n-esq"><polygon points="444.0,372 660.0,372 646.0,432 430.0,432" fill="#fff0f6" stroke="#1d1b26" stroke-width="1.6"/><text x="545" y="399" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Servo 45° e mostrar /</text><text x="545" y="417" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">(vira para a esquerda)</text></g><path d="M240 452V492" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><text x="252" y="478" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#7B3FE4">Não</text><g class="nd" id="n-d2"><polygon points="100,542 240,492 380,542 240,592" fill="#f3edff" stroke="#7B3FE4" stroke-width="2"/><text x="240" y="539" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d1b26">Direita − Esquerda</text><text x="240" y="556" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d1b26">≥ 50 ?</text></g><path d="M380 542H432" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><text x="400" y="532" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#2EC27E">Sim</text><g class="nd" id="n-dir"><polygon points="444.0,512 660.0,512 646.0,572 430.0,572" fill="#fff0f6" stroke="#1d1b26" stroke-width="1.6"/><text x="545" y="539" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Servo 135° e mostrar \</text><text x="545" y="557" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">(vira para a direita)</text></g><path d="M660 402H690" fill="none" stroke="#7B3FE4" stroke-width="2.4"/><path d="M660 542H690V292H390" fill="none" stroke="#7B3FE4" stroke-width="2.4" marker-end="url(#arp)"/><path d="M240 592V622H40V292H90" fill="none" stroke="#7B3FE4" stroke-width="2.4" marker-end="url(#arp)"/><text x="252" y="612" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#7B3FE4">Não</text></svg></div></div></div>
+</section>
+
+<section id="desenhe">
+
+  <div class="panel orgf">
+    <div class="orgf-top">
+      <div><span class="tag">REGRA DE ORGANIZAÇÃO</span><h3>O fluxograma desce, como uma escada ⬇️</h3></div>
+      <div class="row"><button class="btn" id="fOrg">✨ Organizar</button><button class="btn ghost" id="fMess">Embolar de novo</button></div>
+    </div>
+    <div class="orgf-grid">
+      <div class="fstage"><p class="fstate" id="fState">😵 Embolado: ninguém consegue ler</p><svg id="fSvg" viewBox="0 0 640 760" role="img" aria-label="Fluxograma do projeto"></svg></div>
+      <ol class="frules" id="fRules"></ol>
+    </div>
+  </div>
+
+  <div class="panel drawp">
+    <div class="orgf-top">
+      <div><span class="tag az">QUADRO DE DESENHO</span><h3>Desenhe a forma com o dedo ou o mouse</h3></div>
+    </div>
+    <div class="dmodes" role="tablist" aria-label="Modo">
+      <button role="tab" id="dmLivre" aria-selected="true">Treino livre</button>
+      <button role="tab" id="dmProjeto" aria-selected="false">Desafio do projeto</button>
+    </div>
+    <div class="dgrid">
+      <div>
+        <p class="dask" id="dAsk"></p>
+        <div class="dchips" id="dChips"></div>
+        <div class="dpad"><canvas id="dCan" aria-label="Área de desenho"></canvas><p class="dhint" id="dHint">Desenhe aqui ✏️</p></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="dChk">Verificar</button><button class="btn ghost" id="dClr">Limpar</button><button class="btn ghost" id="dNext">Próxima</button></div>
+        <p class="dfb" id="dFb" aria-live="polite"></p>
+      </div>
+      <div class="dside">
+        <p class="col-h">COMO DESENHAR CADA FORMA</p>
+        <div class="dhow" id="dHow"></div>
+        <p class="dscore" id="dScore"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<style>
+.st{font:700 22px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+.st span{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:18px}
+.corr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px;margin-top:12px}
+@media(max-width:700px){.corr{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.fig{background:var(--bg);border:3px solid var(--line);border-radius:16px;padding:10px;display:grid;place-items:center;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;min-height:84px}
+.fig svg{width:100%;max-width:90px;height:auto;pointer-events:none}
+.fig.sel{border-color:var(--accent);box-shadow:0 0 0 4px transparent;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent)}
+.fig.used{visibility:hidden}
+.dragghost{position:fixed;z-index:50;pointer-events:none;width:96px;padding:8px;border-radius:14px;background:var(--bg);border:3px solid var(--accent);box-shadow:0 10px 24px rgba(0,0,0,.35);transform:translate(-50%,-50%) rotate(-4deg)}
+.dragghost svg{width:100%;height:auto}
+.tgts{display:grid;gap:10px}
+.tgt{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;border:3px dashed var(--line);border-radius:16px;padding:10px 14px;background:var(--soft);cursor:pointer;min-height:76px;font:600 16px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);text-align:left}
+.tgt .slot2{height:56px;border-radius:10px;background:var(--bg);border:2px solid var(--line);display:grid;place-items:center}
+.tgt .slot2 svg{width:80px;height:auto}
+.tgt.over{border-color:var(--accent);background:var(--soft);background:color-mix(in srgb,var(--accent) 12%,var(--soft))}
+.tgt.ok{border-style:solid;border-color:var(--vd)}
+.tgt.ok .nm{color:var(--vd)}
+.tgt .nm{display:block;font-size:13px;color:var(--mut)}
+.nope{animation:nope .4s}
+@keyframes nope{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.cmsg{font:700 15px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+.frchips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.frchips button{font:600 14px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 12px;cursor:pointer;min-height:42px}
+.frchips button[aria-selected=true]{border-color:var(--accent);background:var(--bg);background:color-mix(in srgb,var(--accent) 14%,var(--bg))}
+.frchips button.done::before{content:"✓ ";color:var(--vd)}
+.lvls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media(max-width:600px){.lvls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lvls button{font:600 14px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;border:0;border-radius:12px;padding:10px;background:var(--soft);color:var(--mut);cursor:pointer;text-align:left;min-height:56px}
+.lvls button b{display:block;font-size:12px}
+.lvls button[aria-current=step]{background:var(--accent);color:#fff}
+.lvls button.ok{background:var(--soft);background:color-mix(in srgb,var(--vd) 22%,var(--soft));color:var(--ink)}
+.lvls button[disabled]{opacity:.45;cursor:default}
+.cmp{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:18px}
+.cmp h4{font:700 20px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;margin:0 0 4px}
+.line{min-height:64px;border-bottom:3px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:8px 0;margin-bottom:14px}
+.wd{font:600 19px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 12px;cursor:pointer;min-height:46px}
+.wd.put{background:var(--accent);border-color:var(--accent);color:#fff;cursor:default}
+.wd.kw{background:#FFC83D;border-color:#1d1b26;color:#1d1b26}
+.wd[disabled]{opacity:.3}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.sent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:600 20px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+.sent input{font:600 18px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;border:2px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg);color:var(--ink);min-height:44px}
+.sent input.good{border-color:var(--vd);background:var(--bg);background:color-mix(in srgb,var(--vd) 15%,var(--bg))}
+.sent input.bad{border-color:var(--rosa);background:var(--bg);background:color-mix(in srgb,var(--rosa) 12%,var(--bg))}
+.full{width:100%;font:600 19px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);color:var(--ink);min-height:90px;resize:vertical}
+.cfb{margin-top:12px;font:700 16px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;min-height:24px}
+.cfb .w{color:var(--rosa);text-decoration:underline}
+</style>
+<section id="memorize">
+  <h3 class="st"><span>1</span> Correlacione</h3>
+  <p class="small">Arraste cada figura até a caixa certa. No celular, toque na figura e depois na caixa.</p>
+  <div class="corr"><div class="figs" id="figs"></div><div class="tgts" id="tgts"></div></div>
+  <div class="row" style="margin:10px 0 28px"><button class="btn ghost" id="corrReset">Embaralhar de novo</button><span id="corrMsg" class="cmsg" aria-live="polite"></span></div>
+  <h3 class="st"><span>2</span> Complete</h3>
+  <div class="frchips" id="frchips" role="tablist" aria-label="Frases"></div>
+  <div class="lvls" id="lvls"></div>
+  <div class="cmp" id="cmp"></div>
+</section>
+
+<style>
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.deckhead{display:flex;gap:18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.album{background:#121019;color:#fff;border-radius:16px;padding:12px 16px;min-width:220px}
+.album b{font:700 30px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--am)}
+.album span{font-size:14px;margin-left:6px}
+.albbar{height:8px;border-radius:99px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}
+.albbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FF4FA3,#FFC83D,#3D8BFF,#2EC27E,#7B3FE4);transition:width .4s}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:14px 0}
+.inp{font:16px Nunito;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:min(260px,100%)}
+.chipf{font:600 14px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;cursor:pointer;min-height:42px;display:flex;gap:6px;align-items:center}
+.chipf i{font-style:normal;font-size:12px;background:var(--soft);border-radius:99px;padding:0 7px}
+.chipf[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chipf[aria-selected=true] i{background:rgba(127,127,127,.3)}
+.carwrap{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center}
+.car{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 18px;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.nav{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 28px/1 Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;cursor:pointer}
+.nav[disabled]{opacity:.3;cursor:default}
+.tcard{flex:0 0 calc((100% - 36px) / 3);scroll-snap-align:start;aspect-ratio:3/4;perspective:1200px;cursor:pointer;border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;min-width:0}
+@media(max-width:900px){.tcard{flex-basis:calc((100% - 18px) / 2)}}
+@media(max-width:560px){.carwrap{grid-template-columns:minmax(0,1fr)}.nav{display:none}.tcard{flex-basis:86%}}
+.tin{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.3,.8,.3,1);transform-style:preserve-3d}
+@media (hover:hover){.tcard:hover .tin{transform:rotateY(180deg)}}
+@supports not (aspect-ratio:1/1){.tcard{height:440px}}
+.tcard.flip .tin{transform:rotateY(180deg)}
+.tcard:focus-visible .tin{outline:3px solid var(--az);outline-offset:4px;border-radius:20px}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.front{background:var(--tc);padding:10px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.front .fr{flex:1;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.82));display:flex;flex-direction:column;padding:10px 12px;color:#1d1b26}
+.front .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.front .hd b{font:700 clamp(16px,1.6vw,20px)/1.1 Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+.front .hd span{font:700 12px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#6b6585;white-space:nowrap}
+.front .art{margin:8px 0;border-radius:12px;flex:1;min-height:0;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.9),transparent 55%),linear-gradient(135deg,var(--tc),var(--tc));background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.9),transparent 55%),linear-gradient(135deg,var(--tc),color-mix(in srgb,var(--tc) 55%,#121019));border:3px solid #1d1b26;position:relative;overflow:hidden}
+.front .art svg{width:78%;height:auto;max-height:92%;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
+.front .art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%);transition:transform .8s}
+.tcard:hover .front .art::after{transform:translateX(120%)}
+.front .ft{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.front .type{white-space:normal;line-height:1.2;text-align:center;font:700 12px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#fff;background:var(--tc);border-radius:99px;padding:3px 10px;border:2px solid #1d1b26}
+.front .pt{white-space:nowrap;flex:none;font:700 11px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:#FFC83D;color:#1d1b26;border-radius:99px;padding:3px 9px;border:2px solid #1d1b26}
+.front .hint{font:600 12px Nunito;color:#6b6585;text-align:center;margin-top:6px}
+.back{transform:rotateY(180deg);overflow-y:auto;scrollbar-width:thin;background:#121019;color:#f3f0fa;padding:16px;gap:8px;border:4px solid var(--tc);box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.back h3{margin:0;font:700 19px/1.1 Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#fff}
+.back p{margin:0;font-size:14.5px;line-height:1.4}
+.back .q{font-size:13px;color:#cfc8e6;border-left:3px solid var(--tc);padding-left:8px}
+.back .lk{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12.5px}
+.back .lk b{font:700 12px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#FFC83D;margin-right:2px}
+.back .lk span{background:rgba(255,255,255,.1);border-radius:6px;padding:2px 7px}
+.back .sp{flex:1}
+.carfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.pdots{display:flex;gap:6px;flex-wrap:wrap}
+.pdots button{width:12px;height:12px;border-radius:50%;border:0;background:var(--line);cursor:pointer;padding:0}
+.pdots button[aria-current=true]{background:var(--accent);width:28px;border-radius:99px}
+@media (prefers-reduced-motion:reduce){.tin{transition:none}}
+</style>
+<section id="termos">
+  <div class="deckhead">
+    <div></div>
+    <div class="album"><b id="albN">0</b><span>de <span id="albT">0</span> cartas reveladas</span><div class="albbar"><i id="albBar"></i></div></div>
+  </div>
+  <div class="tools"><div class="row" id="filtros" role="tablist" aria-label="Baralhos"></div><label class="sr" for="busca">Buscar carta</label><input class="inp" id="busca" type="search" placeholder="Buscar carta"></div>
+  <div class="carwrap">
+    <button class="nav prev" id="cPrev" aria-label="Cartas anteriores">‹</button>
+    <div class="car" id="car" tabindex="0" aria-label="Cartas"></div>
+    <button class="nav next" id="cNext" aria-label="Próximas cartas">›</button>
+  </div>
+  <div class="carfoot"><span id="cPos" class="small"></span><div class="pdots" id="pdots"></div></div>
+</section>
+
+<style>
+.build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:start}
+@media(max-width:1100px){.build{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.build .bf{grid-column:1/-1}}
+@media(max-width:700px){.build{grid-template-columns:minmax(0,1fr)}}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.steps button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;cursor:pointer}
+.steps button.done{background:var(--vd);border-color:var(--vd);color:#fff}
+.steps button[aria-current=step]{background:var(--accent);border-color:var(--accent);color:#fff}
+.ins h3{font-size:24px;margin:0 0 8px;line-height:1.1}
+.drawer{display:inline-flex;align-items:center;gap:8px;font:700 15px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;border-radius:10px;padding:6px 12px;color:#fff;margin:4px 0 10px}
+.ins ol{margin:0 0 10px;padding-left:22px}
+.ins li{margin-bottom:6px}
+.why{background:light-dark(#eef5ff,#16223a);border-left:5px solid var(--az);border-radius:12px;padding:10px 14px;font-size:15px}
+.req{font:700 14px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:#121019;color:var(--am);border-radius:10px;padding:6px 12px;display:inline-block;margin-bottom:8px}
+.new{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+</style>
+<section id="blocos">
+  <div class="panel org" id="org" aria-label="Regra de organização"></div>
+  <div class="steps" id="steps" aria-label="Passos"></div>
+  <div class="build">
+    <div class="panel ins" id="ins"></div>
+    <div><p class="col-h">SEU PROGRAMA ATÉ AGORA</p><div class="ws" id="wsBuild"></div></div>
+    <div class="bf"><p class="col-h">VIRA ESTA FORMA</p><div class="flowbox" id="flowBuild"><svg viewBox="0 0 720 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fluxograma do rastreador solar"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b5670"/></marker><marker id="arp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7B3FE4"/></marker></defs><g class="nd" id="n-inicio"><ellipse cx="240" cy="38" rx="70" ry="22" fill="#fff6dc" stroke="#1d1b26" stroke-width="1.6"/><text x="240" y="43" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#1d1b26">Início</text></g><path d="M240 60V88" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><g class="nd" id="n-limite"><rect x="115.0" y="86.0" width="250" height="56" rx="6" fill="#ecfaf3" stroke="#1d1b26" stroke-width="1.6"/><text x="240" y="111" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Guardar limite = 50</text><text x="240" y="129" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">diferença mínima para mexer</text></g><path d="M240 142V170" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><g class="nd" id="n-servo"><polygon points="114.0,168 380.0,168 366.0,228 100.0,228" fill="#eef5ff" stroke="#1d1b26" stroke-width="1.6"/><text x="240" y="195" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Servo no pino P0 em 90°</text><text x="240" y="213" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">(saída: olhando para frente)</text></g><path d="M240 228V262" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><g class="nd" id="n-ler"><polygon points="104.0,262 390.0,262 376.0,322 90.0,322" fill="#eef5ff" stroke="#1d1b26" stroke-width="1.6"/><text x="240" y="289" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Ler luz: esquerda P1 e direita P2</text><text x="240" y="307" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">(entrada: dois sensores LDR)</text></g><path d="M240 322V352" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><g class="nd" id="n-d1"><polygon points="100,402 240,352 380,402 240,452" fill="#f3edff" stroke="#7B3FE4" stroke-width="2"/><text x="240" y="399" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d1b26">Esquerda − Direita</text><text x="240" y="416" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d1b26">≥ 50 ?</text></g><path d="M380 402H432" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><text x="400" y="392" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#2EC27E">Sim</text><g class="nd" id="n-esq"><polygon points="444.0,372 660.0,372 646.0,432 430.0,432" fill="#fff0f6" stroke="#1d1b26" stroke-width="1.6"/><text x="545" y="399" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Servo 45° e mostrar /</text><text x="545" y="417" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">(vira para a esquerda)</text></g><path d="M240 452V492" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><text x="252" y="478" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#7B3FE4">Não</text><g class="nd" id="n-d2"><polygon points="100,542 240,492 380,542 240,592" fill="#f3edff" stroke="#7B3FE4" stroke-width="2"/><text x="240" y="539" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d1b26">Direita − Esquerda</text><text x="240" y="556" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d1b26">≥ 50 ?</text></g><path d="M380 542H432" fill="none" stroke="#5b5670" stroke-width="1.6" marker-end="url(#ar)"/><text x="400" y="532" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#2EC27E">Sim</text><g class="nd" id="n-dir"><polygon points="444.0,512 660.0,512 646.0,572 430.0,572" fill="#fff0f6" stroke="#1d1b26" stroke-width="1.6"/><text x="545" y="539" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b26">Servo 135° e mostrar \</text><text x="545" y="557" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle" fill="#3b3650">(vira para a direita)</text></g><path d="M660 402H690" fill="none" stroke="#7B3FE4" stroke-width="2.4"/><path d="M660 542H690V292H390" fill="none" stroke="#7B3FE4" stroke-width="2.4" marker-end="url(#arp)"/><path d="M240 592V622H40V292H90" fill="none" stroke="#7B3FE4" stroke-width="2.4" marker-end="url(#arp)"/><text x="252" y="612" font-family="Nunito, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#7B3FE4">Não</text></svg></div></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" id="prev">Voltar</button><button class="btn" id="next">Próximo passo</button></div>
+</section>
+
+<style>
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.subnav button{font:600 15px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
+.subnav button[aria-pressed=true]{background:var(--rx);color:#fff;border-color:var(--rx)}
+.tr>div{display:none}.tr>div.on{display:block}
+.tr h2{font-size:26px;margin:0 0 6px}
+.quiz{max-width:760px}
+.big{font:700 clamp(22px,3.6vw,32px)/1.15 Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;margin:6px 0 16px;min-height:2.3em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;font:600 17px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);border:3px solid var(--line);border-radius:16px;padding:12px 14px;min-height:60px;cursor:pointer}
+.opt.right{border-color:var(--vd);background:light-dark(#ecfaf3,#123224)}
+.opt.wrong{border-color:var(--rosa);background:light-dark(#fff0f6,#3a1428)}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.fb{min-height:52px;margin-top:12px;font-weight:700}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{font:600 16px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;border:3px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:48px}
+.card[disabled]{opacity:.35;cursor:default}
+.seq{display:grid;gap:8px;margin:12px 0;counter-reset:n}
+.seq div{counter-increment:n;border-radius:12px;padding:10px 14px;background:var(--soft);border:2px dashed var(--line);font:600 16px Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+.seq div::before{content:counter(n) ". ";color:var(--accent)}
+.seq div.right{border:2px solid var(--vd)}.seq div.wrong{border:2px solid var(--rosa)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.code{background:light-dark(#f3f2f8,#1b1926);border-radius:16px;padding:12px;border:1px solid var(--line);margin:10px 0}
+.flash{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.fc{border:0;border-radius:20px;padding:18px;min-height:160px;text-align:left;cursor:pointer;color:#fff;font:600 19px/1.25 Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;display:flex;flex-direction:column;justify-content:space-between}
+.fc small{font:700 13px Nunito;opacity:.9}
+.fc.back{background:var(--bg)!important;color:var(--ink);border:3px solid var(--line);font:700 16px/1.4 Nunito}
+.code-out{font:700 clamp(22px,4vw,30px) Fredoka,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;letter-spacing:.04em;background:#121019;color:var(--am);border-radius:14px;padding:14px 18px;display:inline-block;margin:8px 0}
+.rev{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.rev.r{border-left:5px solid var(--vd)}.rev.w{border-left:5px solid var(--rosa)}
+</style>
+<section id="treino">
+  <div class="subnav" id="subnav"></div>
+  <div class="tr">
+    <div id="formas"></div><div id="receita"></div><div id="erro"></div><div id="memoria"></div><div id="desafio"></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const T = {"formas": [{"acao": "Começar o programa", "forma": "oval"}, {"acao": "Guardar limite = 50", "forma": "ret", "porque": "Guardar um número é pensar por dentro."}, {"acao": "Colocar o servo do P0 em 90°", "forma": "para", "porque": "O motor mexe o mundo lá fora."}, {"acao": "Ler a luz em P1 e P2", "forma": "para", "porque": "A luz entra pelos sensores."}, {"acao": "Esquerda − Direita ≥ 50?", "forma": "los"}, {"acao": "Servo em 45° e mostrar /", "forma": "para", "porque": "Motor e tela são saídas."}, {"acao": "Direita − Esquerda ≥ 50?", "forma": "los"}, {"acao": "Calcular a diferença de luz", "forma": "ret", "porque": "Fazer conta é pensar por dentro."}, {"acao": "Servo em 135° e mostrar \\", "forma": "para", "porque": "Motor e tela são saídas."}, {"acao": "Criar a variável luzEsquerda", "forma": "ret"}], "receita": ["Início", "Guardar limite = 50", "Servo no P0 em 90°", "Ler luz em P1 e P2", "Esquerda − Direita ≥ 50?", "Servo 45° e mostrar /", "Direita − Esquerda ≥ 50?", "Servo 135° e mostrar \\"], "receitaLead": "Leia como o fluxograma: de cima para baixo, e em cada pergunta o SIM vem antes do NÃO.", "erros": [{"titulo": "Os olhos trocados", "blocos": "<div class=\"mkc\" style=\"background:#1E90FF\">sempre<div class=\"in\"><span class=\"mk\" style=\"background:#DC143C\">definir luzEsquerda para leitura analógica pin <span class=\"slot\">P2</span></span><br><span class=\"mk\" style=\"background:#DC143C\">definir luzDireita para leitura analógica pin <span class=\"slot\">P1</span></span></div></div>", "pergunta": "O Sol está na esquerda. Para onde o painel vira?", "opcoes": ["Para a esquerda, certinho", "Para a direita, o lado escuro", "Não vira"], "certa": 1, "explica": "Pinos trocados viram o girassol para a sombra. P.E.D.: P0 Pescoço, P1 Esquerda, P2 Direita."}, {"titulo": "O sinal apressado", "blocos": "<div class=\"mkc\" style=\"background:#00A4A6\">se <span class=\"slot\">luzEsquerda − luzDireita > limite</span> então<div class=\"in\"><span class=\"mk\" style=\"background:#B22222\">servo grava pin <span class=\"slot\">P0</span> para <span class=\"slot\">45</span></span></div></div>", "pergunta": "Esquerda 450 e direita 400. A diferença é 50 exato. O que acontece?", "opcoes": ["Vira para 45°", "Não vira, mas deveria virar", "Vira para 135°"], "certa": 1, "explica": "'Pelo menos 50' é maior ou igual (≥). Com só maior (>), o 50 exato fica de fora."}, {"titulo": "O pescoço que volta", "blocos": "<div class=\"mkc\" style=\"background:#1E90FF\">sempre<div class=\"in\"><span class=\"mk\" style=\"background:#B22222\">servo grava pin <span class=\"slot\">P0</span> para <span class=\"slot\">90</span></span><br><span class=\"mk\" style=\"background:#00A4A6\">ler P1 e P2, comparar e virar…</span></div></div>", "pergunta": "O que acontece com o painel?", "opcoes": ["Fica parado no lado certo", "Volta para frente toda hora e fica tremendo", "Nunca liga"], "certa": 1, "explica": "O 90 é arrumar a mochila: vai só ao iniciar. No sempre, ele puxa o painel de volta a cada volta."}, {"titulo": "As barras trocadas", "blocos": "<div class=\"mkc\" style=\"background:#00A4A6\">se <span class=\"slot\">luzEsquerda − luzDireita ≥ limite</span> então<div class=\"in\"><span class=\"mk\" style=\"background:#B22222\">servo grava pin <span class=\"slot\">P0</span> para <span class=\"slot\">45</span></span><br><span class=\"mk\" style=\"background:#1E90FF\">mostrar leds  \\</span></div></div>", "pergunta": "O que está errado aqui?", "opcoes": ["Nada", "Vira para a esquerda, mas mostra \\ em vez de /", "O ângulo deveria ser 135"], "certa": 1, "explica": "A barra da data / é da Esquerda. A diferentona \\ é da Direita."}], "memoria": [{"f": "P · E · D", "v": "P0 é o Pescoço (servo), P1 é o olho Esquerdo, P2 é o olho Direito. Zero, um, dois."}, {"f": "Os 3 ângulos", "v": "90 é o meio. Tira 45, vai para a esquerda (45). Soma 45, vai para a direita (135)."}, {"f": "A rima da preguiça", "v": "Cinquentinha ou mais, o girassol vai atrás. Menos de cinquenta, o girassol nem tenta."}, {"f": "Pelo menos 50", "v": "É maior ou igual (≥). 50 exato também vira."}, {"f": "As barras", "v": "A barra da data / é da Esquerda. A diferentona \\ é da Direita."}, {"f": "Mochila e caminhada", "v": "ao iniciar arruma a mochila: limite 50 e servo 90. sempre é a caminhada: ler, comparar, virar, mostrar."}, {"f": "As 4 formas", "v": "Oval abre e fecha a porta. Paralelogramo conversa com o mundo. Retângulo pensa lá no fundo. Losango pergunta, e a resposta importa."}, {"f": "Os olhos do sensor", "v": "LDR dá um número de 0 (escuro) a 1023 (muito claro)."}], "desafio": [{"p": "Em que ângulo o servo começa?", "o": ["45°", "90°", "135°"], "c": 1}, {"p": "Esquerda 700 e direita 600. Para onde vira?", "o": ["Esquerda, 45° e /", "Direita, 135° e \\", "Fica parado"], "c": 0}, {"p": "Esquerda 520 e direita 500. Para onde vira?", "o": ["Esquerda", "Direita", "Fica parado, porque 20 é menos de 50"], "c": 2}, {"p": "Esquerda 300 e direita 350. Para onde vira?", "o": ["Esquerda", "Direita, porque 50 exato vira", "Fica parado"], "c": 1}, {"p": "Em qual pino fica o servo?", "o": ["P0", "P1", "P2"], "c": 0}, {"p": "Qual barra aparece quando vira à esquerda?", "o": ["/", "\\", "—"], "c": 0}, {"p": "'Pelo menos 50' é qual sinal?", "o": ["> maior", "≥ maior ou igual", "= igual"], "c": 1}, {"p": "O que vai no bloco ao iniciar?", "o": ["Ler os sensores", "Limite 50 e servo em 90", "Mostrar a barra"], "c": 1}, {"p": "Qual forma é 'Ler a luz em P1 e P2'?", "o": ["Paralelogramo", "Losango", "Retângulo"], "c": 0}], "desafioTitulo": "Desafio do girassol", "sigla": "SOL", "id": "solar"};
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const KEY = 'robotica-rastreador-v1';
+let prog = {};
+try { prog = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { prog = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} };
+const STARS = ['sistema', 'simbolos', 'organizar', 'desenho', 'correl', 'complete', 'termos', 'blocos', 'formas', 'receita', 'erro', 'memoria', 'desafio'];
+const TABS = [['sistema', 'O sistema'], ['simbolos', 'Símbolos'], ['desenhe', 'Desenhe'], ['memorize', 'Memorize'], ['termos', 'Termos do projeto'], ['blocos', 'Blocos passo a passo'], ['treino', 'Treino']];
+function star(k) { if (!prog[k]) { prog[k] = 1; save(); } paintTabs(); }
+function paintTabs() {
+  const cur = (location.hash || '#sistema').slice(1);
+  const done = id => id === 'memorize' ? prog.correl && prog.complete : id === 'desenhe' ? prog.organizar && prog.desenho : id === 'treino' ? ['formas', 'receita', 'erro', 'memoria', 'desafio'].every(k => prog[k]) : prog[id];
+  $('#tabs').innerHTML = TABS.map(([id, n]) => `<a href="#${id}" ${id === cur ? 'aria-current="page"' : ''}>${done(id) ? '<span class="ok">✓</span>' : ''}${esc(n)}</a>`).join('');
+  $('#stars').textContent = '⭐ ' + STARS.filter(k => prog[k]).length + ' / ' + STARS.length;
+}
+function route() {
+  let cur = (location.hash || '#sistema').slice(1);
+  if (!TABS.some(t => t[0] === cur)) cur = 'sistema';
+  $$('main>section').forEach(s => s.classList.toggle('on', s.id === cur));
+  paintTabs();
+}
+window.addEventListener('hashchange', route);
+
+/* ---------------- colours and blocks ---------------- */
+const COL = { basico: '#1E90FF', entrada: '#D400D4', musica: '#E63022', logica: '#00A4A6', variaveis: '#DC143C', pinos: '#B22222', matematica: '#9400D3' };
+const GAV = { basico: 'Básico', entrada: 'Entrada', musica: 'Música', logica: 'Lógica', variaveis: 'Variáveis', pinos: 'Avançado › Pinos', matematica: 'Matemática' };
+const S = t => `<span class="slot">${t}</span>`;
+const D = t => `<span class="slot">${t}<span class="dd">▾</span></span>`;
+const V = t => `${t}<span class="dd">▾</span>`;
+const PROGRAM = [
+  { id: 'b-iniciar', cat: 'basico', t: 'ao iniciar', cm: 'Requisito 1: limite 50 e servo olhando para frente', kids: [
+    { id: 'b-lim', cat: 'variaveis', t: `definir ${V('limite')} para ${S('50')}` },
+    { id: 'b-s90', cat: 'pinos', t: `servo grava pin ${D('P0')} para ${S('90')}` }] },
+  { id: 'b-sempre', cat: 'basico', t: 'sempre', cm: 'Requisitos 2 a 5: ler, comparar, virar e mostrar', kids: [
+    { id: 'b-le', cat: 'variaveis', t: `definir ${V('luzEsquerda')} para ${S('leitura analógica pin '+'P1<span class="dd">▾</span>')}` },
+    { id: 'b-ld', cat: 'variaveis', t: `definir ${V('luzDireita')} para ${S('leitura analógica pin '+'P2<span class="dd">▾</span>')}` },
+    { id: 'b-se', cat: 'logica', t: `se ${S('( luzEsquerda▾ − luzDireita▾ ) ≥ limite▾')} então`, kids: [
+      { id: 'b-s45', cat: 'pinos', t: `servo grava pin ${D('P0')} para ${S('45')}` },
+      { id: 'b-barra', cat: 'basico', t: 'mostrar leds', leds: '....#...#...#...#...#....' }] },
+    { id: 'b-senao', cat: 'logica', t: `senão se ${S('( luzDireita▾ − luzEsquerda▾ ) ≥ limite▾')} então ⊖`, kids: [
+      { id: 'b-s135', cat: 'pinos', t: `servo grava pin ${D('P0')} para ${S('135')}` },
+      { id: 'b-inv', cat: 'basico', t: 'mostrar leds', leds: '#.....#.....#.....#.....#' }] }] }
+];
+function renderBlocks(list, pfx, upto, showCm) {
+  return list.filter(b => !upto || upto.has(b.id)).map(b => {
+    const kids = b.kids ? b.kids.filter(k => !upto || upto.has(k.id)) : null;
+    const cm = showCm && b.cm ? `<div class="cm">💬 ${esc(b.cm)}</div>` : '';
+    const lg = b.leds ? `<span class="bl" aria-hidden="true">${b.leds.split('').map(c => `<i class="${c === '#' ? 'on' : ''}"></i>`).join('')}</span>` : '';
+    if (b.kids) return `<div class="mkc" data-b="${b.id}" id="${pfx}${b.id}" style="background:${COL[b.cat]}">${cm}${b.t}<div class="in">${renderBlocks(kids, pfx, upto, showCm)}</div></div>`;
+    return `<span class="mk" data-b="${b.id}" id="${pfx}${b.id}" style="background:${COL[b.cat]}">${b.t}${lg}</span>`;
+  }).join('');
+}
+function lightBlocks(root, ids) { $$('[data-b]', root).forEach(e => { e.classList.toggle('hl', ids.includes(e.dataset.b)); }); }
+function lightFlow(root, ids, dimOthers) { $$('g.nd', root).forEach(g => { const on = ids.includes(g.id); g.classList.toggle('hl', on); g.classList.toggle('dim', !!dimOthers && !on); }); }
+function ledHTML(p) { return p.replace(/\s/g, '').split('').map(c => `<i class="${c === '#' ? 'on' : ''}"></i>`).join(''); }
+const BLANK = '.........................', EXCL = '..#....#....#.........#..';
+
+/* ---------------- 1. sistema ---------------- */
+const BARRA = '....#...#...#...#...#....', INV = '#.....#.....#.....#.....#';
+function sistema() {
+  $('#wsSys').innerHTML = renderBlocks(PROGRAM, 's', null, true);
+  const flow = $('#flowSys'), ws = $('#wsSys'), sun = $('#sun'), head = $('#head');
+  let ang = 90, sign = BLANK, touched = false;
+  const now = (titulo, faz, desenho, bloco) => {
+    const nw = $('#now'); if (nw) nw.innerHTML = `<b>Agora: ${titulo}</b><div class="trio"><div><span>O rastreador faz</span>${faz}</div><div><span>O fluxograma desenha</span>${desenho}</div><div><span>Os blocos mandam</span>${bloco}</div></div>`;
+  };
+  const show = (nodes, blocks) => { lightFlow(flow, nodes); lightBlocks(ws, blocks); };
+  const drawPanel = () => { head.setAttribute('transform', `translate(200 150) rotate(${ang - 90})`); $('#angt').textContent = ang + '°'; $('#vs').textContent = ang + '°'; $('#leds').innerHTML = ledHTML(sign); };
+  const inicio = () => {
+    ang = 90; sign = BLANK; drawPanel();
+    show(['n-inicio', 'n-limite', 'n-servo'], ['b-iniciar', 'b-lim', 'b-s90']);
+    now('arrumando a mochila', 'Guarda o número 50 e coloca o painel olhando para frente, em 90°.', 'Oval <b>Início</b>, retângulo <b>Guardar limite = 50</b> e paralelogramo <b>Servo no P0 em 90°</b>.', '<b>ao iniciar</b> roda uma vez só: <b>definir limite para 50</b> e <b>servo grava pin P0 para 90</b>.');
+  };
+  const paint = from => {
+    const s = +$('#sunr').value;
+    if (from === 'sun') { $('#p1').value = Math.round(150 + 7 * (100 - s)); $('#p2').value = Math.round(150 + 7 * s); }
+    const e = +$('#p1').value, d = +$('#p2').value;
+    $('#p1v').textContent = e; $('#p2v').textContent = d; $('#ve').textContent = e; $('#vd').textContent = d;
+    $('#sunv').textContent = s < 40 ? 'esquerda' : s > 60 ? 'direita' : 'meio';
+    const a = Math.PI * (1 - s / 100);
+    sun.setAttribute('transform', `translate(${200 + 165 * Math.cos(a)} ${205 - 150 * Math.sin(a)})`);
+    if (e - d >= 50) {
+      ang = 45; sign = BARRA;
+      show(['n-ler', 'n-d1', 'n-esq'], ['b-sempre', 'b-le', 'b-ld', 'b-se', 'b-s45', 'b-barra']);
+      now('virar para a esquerda', `Os olhos leem ${e} e ${d}. A esquerda tem ${e - d} a mais, então o painel vira para 45° e mostra /.`, `Losango <b>Esquerda − Direita ≥ 50?</b> responde SIM: ${e} − ${d} = ${e - d}. Vai para <b>Servo 45° e mostrar /</b> e a seta volta para o Ler.`, `<b>se luzEsquerda − luzDireita ≥ limite</b> é verdadeiro, então <b>servo grava pin P0 para 45</b> e <b>mostrar leds /</b>.`);
+    } else if (d - e >= 50) {
+      ang = 135; sign = INV;
+      show(['n-ler', 'n-d1', 'n-d2', 'n-dir'], ['b-sempre', 'b-le', 'b-ld', 'b-se', 'b-senao', 'b-s135', 'b-inv']);
+      now('virar para a direita', `Os olhos leem ${e} e ${d}. A direita tem ${d - e} a mais, então o painel vira para 135° e mostra \\.`, `O primeiro losango responde NÃO. O segundo, <b>Direita − Esquerda ≥ 50?</b>, responde SIM: ${d} − ${e} = ${d - e}. Vai para <b>Servo 135° e mostrar \\</b>.`, `O <b>se</b> é falso, então o micro:bit testa o <b>senão se luzDireita − luzEsquerda ≥ limite</b>, que é verdadeiro: <b>servo grava pin P0 para 135</b> e <b>mostrar leds \\</b>.`);
+    } else {
+      show(['n-ler', 'n-d1', 'n-d2'], ['b-sempre', 'b-le', 'b-ld', 'b-se', 'b-senao']);
+      now('ficar onde está', `A diferença é só ${Math.abs(e - d)}. Menos de cinquenta, o girassol nem tenta: o painel fica em ${ang}°.`, 'Os dois losangos respondem NÃO e a seta volta para o <b>Ler luz</b>. O laço continua o dia todo.', 'O <b>se</b> e o <b>senão se</b> são falsos, então nenhum servo mexe. O <b>sempre</b> dá mais uma volta e lê os olhos de novo.');
+    }
+    drawPanel();
+    if (!touched) { touched = true; star('sistema'); }
+  };
+  $('#sunr').oninput = () => paint('sun'); $('#p1').oninput = () => paint('pin'); $('#p2').oninput = () => paint('pin');
+  $('#reset').onclick = () => { $('#sunr').value = 50; $('#p1').value = 500; $('#p2').value = 500; $('#p1v').textContent = 500; $('#p2v').textContent = 500; $('#ve').textContent = 500; $('#vd').textContent = 500; sun.setAttribute('transform', 'translate(200 55)'); inicio(); };
+  sun.setAttribute('transform', 'translate(200 55)'); inicio();
+}
+
+/* ---------------- 2. símbolos ---------------- */
+const SH = {
+  oval: '<svg viewBox="0 0 90 52"><ellipse cx="45" cy="26" rx="40" ry="20" fill="#fff6dc" stroke="#1d1b26" stroke-width="3"/></svg>',
+  para: '<svg viewBox="0 0 90 52"><polygon points="18,6 86,6 72,46 4,46" fill="#eef5ff" stroke="#1d1b26" stroke-width="3"/></svg>',
+  ret: '<svg viewBox="0 0 90 52"><rect x="5" y="6" width="80" height="40" rx="5" fill="#ecfaf3" stroke="#1d1b26" stroke-width="3"/></svg>',
+  los: '<svg viewBox="0 0 90 52"><polygon points="45,3 87,26 45,49 3,26" fill="#f3edff" stroke="#7B3FE4" stroke-width="3"/></svg>',
+  seta: '<svg viewBox="0 0 90 52"><path d="M10 26H72" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M66 12L86 26L66 40z" fill="#fff"/></svg>'
+};
+const SYM = [
+  { k: 'oval', n: 'Oval', nome: 'Terminal', rima: 'Oval abre e fecha a porta.', rep: 'O {{começo}} do programa.', regra: 'O rastreador {{nunca para}}: começa no Início e termina num {{laço}}.', onde: [['Início', 'oval']], blocos: [['ao iniciar', 'basico']], nodes: ['n-inicio'] },
+  { k: 'para', n: 'Paralelogramo', nome: 'Entrada ou saída', rima: 'Paralelogramo conversa com o mundo.', rep: 'Algo que {{entra}} (a luz) ou {{sai}} (servo e tela).', regra: 'Escreva os {{pinos}} e os {{números}} dentro.', onde: [['Servo P0 em 90°', 'para'], ['Ler luz P1 e P2', 'para'], ['Servo 45° e /', 'para'], ['Servo 135° e \\', 'para']], blocos: [['servo grava pin', 'pinos'], ['leitura analógica pin', 'pinos'], ['mostrar leds', 'basico']], nodes: ['n-servo', 'n-ler', 'n-esq', 'n-dir'] },
+  { k: 'ret', n: 'Retângulo', nome: 'Processo', rima: 'Retângulo pensa lá no fundo.', rep: 'Uma {{ação por dentro}}: guardar um número.', regra: '{{1 seta}} chega e {{1 seta}} sai.', onde: [['Guardar limite = 50', 'ret']], blocos: [['definir limite para 50', 'variaveis']], nodes: ['n-limite'] },
+  { k: 'los', n: 'Losango', nome: 'Decisão', rima: 'Losango pergunta, e a resposta importa.', rep: 'Uma {{pergunta}} de {{sim}} ou {{não}}.', regra: 'Escreva {{SIM}} e {{NÃO}} nas saídas.', onde: [['Esquerda − Direita ≥ 50?', 'los'], ['Direita − Esquerda ≥ 50?', 'los']], blocos: [['se … então', 'logica'], ['senão se', 'logica'], ['−', 'matematica'], ['≥', 'logica']], nodes: ['n-d1', 'n-d2'] },
+  { k: 'seta', n: 'Seta', nome: 'Indicador de fluxo', rima: 'A seta mostra o caminho.', rep: 'A {{ordem}} dos passos.', regra: 'Setas de volta {{por fora}}, sem cruzar.', onde: [['todas as ligações', 'seta'], ['volta para o Ler', 'seta']], blocos: [['ordem dos blocos', 'none'], ['voltas do sempre', 'basico']], nodes: [] }
+];
+function simbolos() {
+  const COLS = { oval: '#c98a00', para: '#3D8BFF', ret: '#2EC27E', los: '#7B3FE4', seta: '#5b5670', curinga: '#FF4FA3' };
+  const MINI = { oval: '<svg viewBox="0 0 30 18"><ellipse cx="15" cy="9" rx="13" ry="7" fill="#fff6dc" stroke="#1d1b26" stroke-width="2"/></svg>', para: '<svg viewBox="0 0 30 18"><polygon points="7,2 28,2 23,16 2,16" fill="#eef5ff" stroke="#1d1b26" stroke-width="2"/></svg>', ret: '<svg viewBox="0 0 30 18"><rect x="2" y="2" width="26" height="14" rx="2" fill="#ecfaf3" stroke="#1d1b26" stroke-width="2"/></svg>', los: '<svg viewBox="0 0 30 18"><polygon points="15,1 29,9 15,17 1,9" fill="#f3edff" stroke="#7B3FE4" stroke-width="2"/></svg>', seta: '<svg viewBox="0 0 30 18"><path d="M3 9H22" stroke="#fff" stroke-width="3"/><path d="M20 3L28 9L20 15z" fill="#fff"/></svg>' };
+  const all = SYM;
+  const art = k => SH[k];
+  const mk = s => esc(s).replace(/\{\{(.+?)\}\}/g, '<mark>$1</mark>');
+  const onde = s => s.onde.map(([x, f]) => `<span class="oc">${MINI[f]}${esc(x)}</span>`).join('');
+  const blk = s => s.blocos.map(([x, c]) => `<span class="bp${c === 'none' ? ' none' : ''}" style="${c === 'none' ? '' : 'background:' + COL[c]}">${esc(x)}</span>`).join('');
+  const seen = new Set();
+  $('#symCards').innerHTML = all.map((s, i) => `<div role="button" tabindex="0" class="tcard" data-k="${s.k}" style="--tc:${COLS[s.k]}" aria-label="Carta ${esc(s.n)}. Toque para virar.">
+    <div class="tin"><div class="face front"><div class="fr"><div class="hd"><b>${esc(s.n)}</b><span>nº ${String(i + 1).padStart(2, '0')}</span></div>
+    <div class="art">${art(s.k)}</div><div class="ft"><span class="type">${esc(s.nome)}</span></div></div></div>
+    <div class="face back sb"><div class="bh"><span class="mini">${MINI[s.k]}</span><h3>${esc(s.n)}</h3></div>
+    <p class="rimaB">${esc(s.rima)}</p>
+    <div class="rw"><span class="tl" style="--k:#FFC83D">O QUE É</span><p>${mk(s.rep)}</p></div>
+    <div class="rw"><span class="tl" style="--k:#FF4FA3">REGRA</span><p>${mk(s.regra)}</p></div>
+    <div class="rw"><span class="tl" style="--k:#3D8BFF">ONDE</span><div class="cps">${onde(s)}</div></div>
+    <div class="rw"><span class="tl" style="--k:#2EC27E">BLOCOS</span><div class="cps">${blk(s)}</div></div></div></div></div>`).join('');
+  const fl = $('#flowSym');
+  $$('#symCards .tcard').forEach(el => {
+    const s = all.find(x => x.k === el.dataset.k);
+    const on = () => { lightFlow(fl, s.nodes, s.nodes.length > 0); seen.add(s.k); if (seen.size === SYM.length) star('simbolos'); };
+    el.addEventListener('mouseenter', on); el.addEventListener('focus', on);
+    el.onclick = () => { el.classList.toggle('flip'); on(); };
+  });
+  lightFlow(fl, [], false);
+}
+
+/* ---------------- memorize: correlacione + complete ---------------- */
+const CORR_TXT = { oval: 'Começa ou termina o programa', para: 'Algo entra no micro:bit ou sai dele', ret: 'Uma ação feita por dentro: guardar ou calcular', los: 'Uma pergunta de sim ou não que escolhe o caminho', seta: 'Mostra a ordem: qual passo vem depois' };
+function correlacione() {
+  let sel = null, placed = new Set();
+  const draw = () => {
+    placed = new Set(); sel = null; $('#corrMsg').textContent = '';
+    $('#figs').innerHTML = shuffle(SYM).map(s => `<div class="fig" data-k="${s.k}" tabindex="0" role="button" aria-label="Figura ${esc(s.n)}">${SH[s.k]}</div>`).join('');
+    $('#tgts').innerHTML = shuffle(SYM).map(s => `<button class="tgt" data-k="${s.k}"><span class="slot2"></span><span>${esc(CORR_TXT[s.k])}<span class="nm">arraste a figura aqui</span></span></button>`).join('');
+    $$('#figs .fig').forEach(bindFig);
+    $$('#tgts .tgt').forEach(t => t.onclick = () => { if (sel) drop(sel.dataset.k, t); });
+  };
+  const drop = (k, t) => {
+    if (t.classList.contains('ok')) return;
+    const f = $(`#figs .fig[data-k="${k}"]`);
+    if (t.dataset.k === k) {
+      t.classList.add('ok'); $('.slot2', t).innerHTML = SH[k]; $('.nm', t).textContent = SYM.find(s => s.k === k).n;
+      f.classList.add('used'); f.classList.remove('sel'); sel = null; placed.add(k);
+      $('#corrMsg').textContent = placed.size === SYM.length ? '✅ Todas ligadas! Agora vá para o Complete.' : `✅ Isso! ${placed.size} de ${SYM.length}.`;
+      if (placed.size === SYM.length) star('correl');
+    } else {
+      t.classList.remove('nope'); void t.offsetWidth; t.classList.add('nope');
+      $('#corrMsg').textContent = '💡 Ainda não. Leia de novo o que a caixa diz.';
+    }
+  };
+  function bindFig(f) {
+    f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(f); } };
+    f.onpointerdown = e => {
+      if (f.classList.contains('used')) return;
+      const x0 = e.clientX, y0 = e.clientY; let gh = null, over = null;
+      f.setPointerCapture(e.pointerId);
+      f.onpointermove = ev => {
+        if (!gh && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 6) { gh = document.createElement('div'); gh.className = 'dragghost'; gh.innerHTML = SH[f.dataset.k]; document.body.appendChild(gh); }
+        if (gh) {
+          gh.style.left = ev.clientX + 'px'; gh.style.top = ev.clientY + 'px';
+          const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.tgt');
+          if (over && over !== t) over.classList.remove('over'); if (t) t.classList.add('over'); over = t;
+        }
+      };
+      f.onpointercancel = () => { f.onpointermove = null; f.onpointerup = null; f.onpointercancel = null; if (gh) gh.remove(); if (over) over.classList.remove('over'); };
+      f.onpointerup = ev => {
+        f.onpointermove = null; f.onpointerup = null; f.onpointercancel = null;
+        if (gh) { gh.remove(); if (over) { over.classList.remove('over'); drop(f.dataset.k, over); } }
+        else pick(f);
+      };
+    };
+  }
+  const pick = f => { $$('#figs .fig').forEach(x => x.classList.remove('sel')); if (sel === f) { sel = null; return; } sel = f; f.classList.add('sel'); $('#corrMsg').textContent = 'Agora toque na caixa certa.'; };
+  $('#corrReset').onclick = draw;
+  draw();
+}
+
+const FRASES = [
+  { t: 'Oval abre e fecha a porta.', kw: ['oval', 'abre', 'fecha'] },
+  { t: 'Paralelogramo conversa com o mundo.', kw: ['paralelogramo', 'conversa', 'mundo'] },
+  { t: 'Retângulo pensa lá no fundo.', kw: ['retangulo', 'pensa', 'fundo'] },
+  { t: 'Losango pergunta, e a resposta importa.', kw: ['losango', 'pergunta', 'resposta'] },
+  { t: 'A seta mostra o caminho.', kw: ['seta', 'caminho'] },
+  { t: 'Cinquentinha ou mais, o girassol vai atrás.', kw: ['cinquentinha', 'girassol', 'atras'] }
+];
+const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\s]/g, '').trim();
+function complete() {
+  prog.cmp = prog.cmp || {};
+  let fi = 0, lv = 1;
+  const LV = [['Nível 1', 'Monte a frase'], ['Nível 2', 'Ache as palavras-chave'], ['Nível 3', 'Escreva as palavras-chave'], ['Nível 4', 'Escreva a frase inteira']];
+  const done = i => (prog.cmp[i] || 0);
+  const finish = () => { prog.cmp[fi] = Math.max(done(fi), lv); save(); if (Object.values(prog.cmp).filter(v => v >= 4).length >= 4) star('complete'); };
+  const head = () => {
+    $('#frchips').innerHTML = FRASES.map((f, i) => `<button role="tab" aria-selected="${i === fi}" class="${done(i) >= 4 ? 'done' : ''}" data-i="${i}">Frase ${i + 1}</button>`).join('');
+    $$('#frchips button').forEach(b => b.onclick = () => { fi = +b.dataset.i; lv = Math.min(4, done(fi) + 1); render(); });
+    $('#lvls').innerHTML = LV.map((l, i) => `<button data-l="${i + 1}" class="${done(fi) >= i + 1 ? 'ok' : ''}" ${i + 1 === lv ? 'aria-current="step"' : ''} ${i + 1 > done(fi) + 1 ? 'disabled' : ''}><b>${l[0]}</b>${l[1]}</button>`).join('');
+    $$('#lvls button').forEach(b => b.onclick = () => { if (!b.disabled) { lv = +b.dataset.l; render(); } });
+  };
+  const next = msg => {
+    finish();
+    $('#cfb').innerHTML = msg + (lv < 4 ? ' <button class="btn" id="nxl" style="margin-left:8px">Próximo nível</button>' : fi < FRASES.length - 1 ? ' <button class="btn" id="nxf" style="margin-left:8px">Próxima frase</button>' : '');
+    const a = $('#nxl'), b = $('#nxf');
+    if (a) a.onclick = () => { lv++; render(); };
+    if (b) b.onclick = () => { fi++; lv = Math.min(4, done(fi) + 1); render(); };
+    head();
+  };
+  const shakeEl = el => { el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); };
+  const render = () => {
+    head();
+    const F = FRASES[fi], W = F.t.split(' '), isKw = w => F.kw.includes(nrm(w));
+    const box = $('#cmp');
+    if (lv === 1) {
+      let pos = 0;
+      box.innerHTML = `<h4>Monte a frase</h4><p class="small">Toque nas palavras na ordem certa.</p><div class="line" id="ln"></div><div class="bank">${shuffle(W.map((w, i) => ({ w, i }))).map(o => `<button class="wd" data-i="${o.i}">${esc(o.w)}</button>`).join('')}</div><div class="cfb" id="cfb"></div>`;
+      $$('.bank .wd', box).forEach(b => b.onclick = () => {
+        if (nrm(W[pos]) === nrm(W[+b.dataset.i]) || +b.dataset.i === pos) {
+          $('#ln').insertAdjacentHTML('beforeend', `<span class="wd put">${esc(W[pos])}</span>`); b.disabled = true; pos++;
+          if (pos === W.length) next('✅ Frase montada!');
+        } else shakeEl(b);
+      });
+    } else if (lv === 2) {
+      const need = W.filter(isKw).length; let got = 0;
+      box.innerHTML = `<h4>Ache as palavras-chave</h4><p class="small">Toque nas ${need} palavras mais importantes, as que seguram a frase na memória.</p><div class="bank">${W.map((w, i) => `<button class="wd" data-i="${i}">${esc(w)}</button>`).join('')}</div><div class="cfb" id="cfb"></div>`;
+      $$('.bank .wd', box).forEach(b => b.onclick = () => {
+        if (b.classList.contains('kw')) return;
+        if (isKw(W[+b.dataset.i])) { b.classList.add('kw'); got++; if (got === need) next('✅ Achou todas! Leia a frase em voz alta, apontando para as amarelas.'); }
+        else shakeEl(b);
+      });
+    } else if (lv === 3) {
+      box.innerHTML = `<h4>Escreva as palavras-chave</h4><p class="small">Escreva as palavras que sumiram.</p><div class="sent">${W.map((w, i) => isKw(w) ? `<input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i="${i}" size="${Math.max(4, nrm(w).length)}" aria-label="Palavra ${i + 1}" autocomplete="off" autocapitalize="off" spellcheck="false">` : `<span>${esc(w)}</span>`).join('')}</div><div class="row" style="margin-top:14px"><button class="btn" id="chk">Conferir</button></div><div class="cfb" id="cfb"></div>`;
+      const ins = $$('.sent input', box); ins[0] && ins[0].focus();
+      ins.forEach((inp, k) => inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); (ins[k + 1] || $('#chk')).focus(); } });
+      $('#chk').onclick = () => {
+        let ok = true;
+        ins.forEach(inp => { const good = nrm(inp.value) === nrm(W[+inp.dataset.i]); inp.classList.toggle('good', good); inp.classList.toggle('bad', !good); ok = ok && good; });
+        if (ok) next('✅ Todas certas!'); else $('#cfb').textContent = '💡 Confira as caixas em rosa e tente de novo.';
+      };
+    } else {
+      box.innerHTML = `<h4>Escreva a frase inteira</h4><p class="small">De memória. Letra maiúscula, acento e pontuação não contam.</p><textarea class="full" id="ta" aria-label="Frase inteira" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea><div class="row" style="margin-top:12px"><button class="btn" id="chk">Conferir</button><button class="btn ghost" id="peek">Espiar 1 segundo</button></div><div class="cfb" id="cfb"></div>`;
+      $('#ta').focus();
+      $('#peek').onclick = () => { $('#cfb').textContent = F.t; setTimeout(() => { if ($('#cfb').textContent === F.t) $('#cfb').textContent = ''; }, 1000); };
+      $('#chk').onclick = () => {
+        const a = nrm($('#ta').value).split(/\s+/), b = nrm(F.t).split(/\s+/);
+        if (a.join(' ') === b.join(' ')) { next(fi === FRASES.length - 1 ? '🏆 Você completou a frase inteira de memória!' : '🏆 Frase inteira de memória!'); return; }
+        $('#cfb').innerHTML = '💡 Quase. As palavras sublinhadas estão diferentes: ' + F.t.split(' ').map((w, i) => nrm(w) === a[i] ? esc(w) : `<span class="w">${esc(w)}</span>`).join(' ');
+      };
+    }
+  };
+  fi = Math.max(0, FRASES.findIndex((f, i) => done(i) < 4)); lv = Math.min(4, done(fi) + 1);
+  render();
+}
+
+/* ---------------- 3. termos ---------------- */
+const ICON = {
+  microbit: '<svg viewBox="0 0 120 90"><rect x="18" y="8" width="84" height="74" rx="10" fill="#1d1b26"/><rect x="48" y="14" width="24" height="9" rx="4.5" fill="#FFC83D"/>' + [0,1,2,3,4].map(r => [0,1,2,3,4].map(c => `<rect x="${41+c*8}" y="${30+r*8}" width="5" height="5" rx="1" fill="${(r+c)%3===0?'#ff3b3b':'#3a3644'}"/>`).join('')).join('') + '<circle cx="28" cy="52" r="5" fill="#777"/><circle cx="92" cy="52" r="5" fill="#777"/><rect x="18" y="74" width="84" height="8" fill="#e0a400"/></svg>',
+  accel: '<svg viewBox="0 0 120 90"><g transform="rotate(-14 60 45)"><rect x="34" y="18" width="52" height="54" rx="8" fill="#1d1b26"/><rect x="50" y="23" width="20" height="7" rx="3.5" fill="#FFC83D"/><rect x="44" y="38" width="32" height="24" rx="3" fill="#3a3644"/></g><path d="M18 30q-8 15 0 30M10 24q-12 21 0 42M102 30q8 15 0 30M110 24q12 21 0 42" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>',
+  leds: '<svg viewBox="0 0 120 90"><rect x="25" y="5" width="70" height="80" rx="10" fill="#1d1b26"/>' + [0,1,2,3,4].map(r => [0,1,2,3,4].map(c => `<rect x="${32+c*12}" y="${14+r*14}" width="9" height="10" rx="2" fill="${(r===c||r+c===4)?'#ff3b3b':'#3a3644'}"/>`).join('')).join('') + '</svg>',
+  exclam: '<svg viewBox="0 0 120 90"><path d="M60 6L112 84H8z" fill="#FFC83D" stroke="#1d1b26" stroke-width="5" stroke-linejoin="round"/><rect x="54" y="30" width="12" height="30" rx="6" fill="#1d1b26"/><circle cx="60" cy="71" r="6.5" fill="#1d1b26"/></svg>',
+  speaker: '<svg viewBox="0 0 120 90"><path d="M20 34h18l24-20v62L38 56H20z" fill="#fff" stroke="#1d1b26" stroke-width="5" stroke-linejoin="round"/><path d="M74 30q10 15 0 30M84 20q18 25 0 50M94 12q26 33 0 66" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>',
+  logo: '<svg viewBox="0 0 120 90"><rect x="22" y="22" width="76" height="34" rx="17" fill="#FFC83D" stroke="#1d1b26" stroke-width="5"/><circle cx="46" cy="39" r="7" fill="#1d1b26"/><circle cx="74" cy="39" r="7" fill="#1d1b26"/><path d="M66 50v28a10 10 0 0 0 20 0V62a6 6 0 0 0-12 0" fill="#ffd9b8" stroke="#1d1b26" stroke-width="4"/></svg>',
+  gatilho: '<svg viewBox="0 0 120 90"><path d="M68 4L28 52h26l-8 34 46-52H64z" fill="#FFC83D" stroke="#1d1b26" stroke-width="5" stroke-linejoin="round"/></svg>',
+  power: '<svg viewBox="0 0 120 90"><circle cx="60" cy="47" r="32" fill="#2EC27E" stroke="#1d1b26" stroke-width="5"/><path d="M60 22v24M46 32a18 18 0 1 0 28 0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></svg>',
+  loop: '<svg viewBox="0 0 120 90"><path d="M30 45a30 30 0 0 1 52-20" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M90 45a30 30 0 0 1-52 20" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M74 14l14 12-17 6z" fill="#fff"/><path d="M46 76L32 64l17-6z" fill="#fff"/></svg>',
+  hand: '<svg viewBox="0 0 120 90"><path d="M42 84V40a8 8 0 0 1 16 0v-6a8 8 0 0 1 16 0v4a8 8 0 0 1 16 0v30c0 10-8 16-18 16z" fill="#ffd9b8" stroke="#1d1b26" stroke-width="5"/><circle cx="26" cy="22" r="14" fill="#2EC27E" stroke="#1d1b26" stroke-width="4"/><path d="M19 22l5 5 9-10" stroke="#fff" stroke-width="5" fill="none"/></svg>',
+  stop: '<svg viewBox="0 0 120 90"><path d="M44 6h32l22 22v34L76 84H44L22 62V28z" fill="#E63022" stroke="#1d1b26" stroke-width="5"/><text x="60" y="54" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="22" fill="#fff">PARE</text></svg>',
+  globe: '<svg viewBox="0 0 120 90"><circle cx="60" cy="45" r="36" fill="#3D8BFF" stroke="#1d1b26" stroke-width="5"/><path d="M38 24q14 8 8 20t10 18q-2 12-10 16M74 14q-6 12 6 20t16 4" fill="none" stroke="#2EC27E" stroke-width="9" stroke-linecap="round"/></svg>',
+  fluxo: '<svg viewBox="0 0 120 90"><ellipse cx="60" cy="12" rx="20" ry="8" fill="#fff6dc" stroke="#1d1b26" stroke-width="4"/><path d="M60 20v10M60 48v8M60 74v6" stroke="#fff" stroke-width="4"/><rect x="36" y="30" width="48" height="18" rx="3" fill="#ecfaf3" stroke="#1d1b26" stroke-width="4"/><path d="M60 56l20 9-20 9-20-9z" fill="#f3edff" stroke="#7B3FE4" stroke-width="4"/></svg>',
+  diamond: '<svg viewBox="0 0 120 90"><path d="M60 6l50 39-50 39-50-39z" fill="#f3edff" stroke="#7B3FE4" stroke-width="6"/><text x="60" y="58" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="34" fill="#7B3FE4">?</text></svg>',
+  formas: '<svg viewBox="0 0 120 90"><ellipse cx="32" cy="24" rx="22" ry="13" fill="#fff6dc" stroke="#1d1b26" stroke-width="4"/><path d="M72 12h40l-8 24H64z" fill="#eef5ff" stroke="#1d1b26" stroke-width="4"/><rect x="10" y="52" width="44" height="28" rx="4" fill="#ecfaf3" stroke="#1d1b26" stroke-width="4"/><path d="M88 48l22 18-22 18-22-18z" fill="#f3edff" stroke="#7B3FE4" stroke-width="4"/></svg>',
+  tag: '<svg viewBox="0 0 120 90"><path d="M14 30h62l30 15-30 15H14z" fill="#fff" stroke="#1d1b26" stroke-width="5" stroke-linejoin="round"/><circle cx="86" cy="45" r="5" fill="#1d1b26"/><path d="M26 45h34" stroke="#7B3FE4" stroke-width="6" stroke-linecap="round"/></svg>',
+  arrow: '<svg viewBox="0 0 120 90"><path d="M12 64h60V40" stroke="#fff" stroke-width="9" fill="none" stroke-linejoin="round"/><path d="M58 42l14-22 14 22z" fill="#fff"/><path d="M20 24h44" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M60 12l20 12-20 12z" fill="#fff"/></svg>',
+  lupa: '<svg viewBox="0 0 120 90"><circle cx="50" cy="40" r="26" fill="#eef5ff" stroke="#1d1b26" stroke-width="6"/><path d="M38 40l9 9 16-18" stroke="#2EC27E" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M70 60l24 22" stroke="#1d1b26" stroke-width="10" stroke-linecap="round"/></svg>',
+  lapis: '<svg viewBox="0 0 120 90"><path d="M24 74l6-20 46-46 14 14-46 46z" fill="#FFC83D" stroke="#1d1b26" stroke-width="5" stroke-linejoin="round"/><path d="M30 54l14 14" stroke="#1d1b26" stroke-width="5"/><path d="M96 46l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fff"/></svg>',
+  plaquinha: '<svg viewBox="0 0 120 90"><path d="M60 8L36 34M60 8l24 26" stroke="#1d1b26" stroke-width="4"/><circle cx="60" cy="8" r="5" fill="#1d1b26"/><rect x="14" y="34" width="92" height="40" rx="8" fill="#FF4FA3" stroke="#1d1b26" stroke-width="5"/><text x="60" y="61" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="16" fill="#fff">verdadeiro</text></svg>',
+  caixas: '<svg viewBox="0 0 120 90"><rect x="6" y="38" width="34" height="34" rx="5" fill="#DC143C" stroke="#1d1b26" stroke-width="4"/><rect x="43" y="28" width="34" height="44" rx="5" fill="#DC143C" stroke="#1d1b26" stroke-width="4"/><rect x="80" y="44" width="34" height="28" rx="5" fill="#DC143C" stroke="#1d1b26" stroke-width="4"/><text x="23" y="60" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="13" fill="#fff">50</text><text x="60" y="55" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="13" fill="#fff">E</text><text x="97" y="63" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="13" fill="#fff">D</text></svg>',
+  balao: '<svg viewBox="0 0 120 90"><path d="M12 14h96v46H52l-22 18v-18H12z" fill="#fff6c2" stroke="#1d1b26" stroke-width="5" stroke-linejoin="round"/><path d="M26 30h66M26 44h44" stroke="#4a3b00" stroke-width="6" stroke-linecap="round"/></svg>',
+  alvo: '<svg viewBox="0 0 120 90"><circle cx="60" cy="45" r="38" fill="#fff" stroke="#1d1b26" stroke-width="5"/><circle cx="60" cy="45" r="26" fill="#FF4FA3"/><circle cx="60" cy="45" r="14" fill="#fff"/><circle cx="60" cy="45" r="6" fill="#FF4FA3"/><path d="M60 45l40-36" stroke="#1d1b26" stroke-width="5"/></svg>',
+  tela: '<svg viewBox="0 0 120 90"><rect x="8" y="6" width="104" height="64" rx="8" fill="#1d1b26"/><rect x="16" y="14" width="88" height="48" rx="4" fill="#eef5ff"/><rect x="40" y="20" width="40" height="36" rx="5" fill="#1d1b26"/><rect x="53" y="23" width="14" height="5" rx="2.5" fill="#FFC83D"/><path d="M44 84h32M60 70v14" stroke="#1d1b26" stroke-width="6"/></svg>',
+  puzzle: '<svg viewBox="0 0 120 90"><path d="M10 20h22a8 8 0 1 1 16 0h22v22h-50z" fill="#1E90FF" stroke="#1d1b26" stroke-width="4"/><path d="M30 46h22a8 8 0 1 1 16 0h22v22H30z" fill="#D400D4" stroke="#1d1b26" stroke-width="4"/><path d="M50 72h22a8 8 0 1 1 16 0h22v14H50z" fill="#E63022" stroke="#1d1b26" stroke-width="4"/></svg>',
+  mochila: '<svg viewBox="0 0 120 90"><path d="M44 18a16 16 0 0 1 32 0" stroke="#1d1b26" stroke-width="5" fill="none"/><rect x="28" y="18" width="64" height="68" rx="18" fill="#7B3FE4" stroke="#1d1b26" stroke-width="5"/><rect x="40" y="48" width="40" height="26" rx="6" fill="#FFC83D" stroke="#1d1b26" stroke-width="4"/><text x="60" y="66" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="13" fill="#1d1b26">.hex</text></svg>',
+  zip: '<svg viewBox="0 0 120 90"><rect x="18" y="16" width="84" height="66" rx="6" fill="#c98a5a" stroke="#1d1b26" stroke-width="5"/><path d="M60 16v66" stroke="#1d1b26" stroke-width="4" stroke-dasharray="5 4"/><rect x="52" y="40" width="16" height="22" rx="3" fill="#FFC83D" stroke="#1d1b26" stroke-width="3"/><text x="60" y="34" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="12" fill="#fff">.zip</text></svg>',
+  sol: '<svg viewBox="0 0 120 90"><circle cx="40" cy="34" r="16" fill="#FFC83D" stroke="#1d1b26" stroke-width="4"/><path d="M40 6v8M40 54v8M12 34h8M60 34h8M20 14l6 6M54 48l6 6M60 14l-6 6M20 54l6-6" stroke="#FFC83D" stroke-width="5" stroke-linecap="round"/><g transform="rotate(-25 84 62)"><rect x="56" y="52" width="58" height="22" rx="3" fill="#3D8BFF" stroke="#1d1b26" stroke-width="4"/><path d="M70 52v22M84 52v22M98 52v22" stroke="#cfe3ff" stroke-width="2"/></g><path d="M84 70v18" stroke="#1d1b26" stroke-width="5"/></svg>',
+  painel: '<svg viewBox="0 0 120 90"><path d="M14 66L34 14h72L86 66z" fill="#3D8BFF" stroke="#1d1b26" stroke-width="5" stroke-linejoin="round"/><path d="M58 14L38 66M82 14L62 66M24 40h72" stroke="#cfe3ff" stroke-width="3"/><path d="M50 66v18h20V66" fill="#777" stroke="#1d1b26" stroke-width="4"/></svg>',
+  folha: '<svg viewBox="0 0 120 90"><path d="M20 76C20 30 60 10 104 12c2 44-30 66-70 64z" fill="#2EC27E" stroke="#1d1b26" stroke-width="5"/><path d="M28 70L86 26" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M88 54a14 14 0 1 1-2-6" stroke="#fff" stroke-width="5" fill="none"/></svg>',
+  olho: '<svg viewBox="0 0 120 90"><path d="M8 45q52-46 104 0-52 46-104 0z" fill="#fff" stroke="#1d1b26" stroke-width="5"/><circle cx="60" cy="45" r="18" fill="#FF4FA3" stroke="#1d1b26" stroke-width="4"/><circle cx="60" cy="45" r="7" fill="#1d1b26"/><circle cx="66" cy="38" r="4" fill="#fff"/></svg>',
+  barras: '<svg viewBox="0 0 120 90"><rect x="14" y="56" width="18" height="26" rx="3" fill="#fff"/><rect x="40" y="40" width="18" height="42" rx="3" fill="#fff"/><rect x="66" y="24" width="18" height="58" rx="3" fill="#FFC83D"/><rect x="92" y="8" width="18" height="74" rx="3" fill="#FFC83D"/></svg>',
+  dial: '<svg viewBox="0 0 120 90"><path d="M14 74a46 46 0 0 1 92 0" fill="#fff" stroke="#1d1b26" stroke-width="5"/><path d="M24 74a36 36 0 0 1 72 0" fill="none" stroke="url(#gd)" stroke-width="10"/><defs><linearGradient id="gd"><stop offset="0" stop-color="#3a3644"/><stop offset="1" stop-color="#FFC83D"/></linearGradient></defs><path d="M60 74L82 40" stroke="#E63022" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="74" r="7" fill="#1d1b26"/><text x="20" y="88" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-size="11" fill="#fff">0</text><text x="88" y="88" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-size="11" fill="#fff">1023</text></svg>',
+  pinos: '<svg viewBox="0 0 120 90"><rect x="6" y="14" width="108" height="40" rx="4" fill="#1d1b26"/><rect x="6" y="46" width="108" height="34" fill="#e0a400"/>' + [0,1,2].map(i => `<circle cx="${26+i*34}" cy="52" r="12" fill="#c9c9c9" stroke="#1d1b26" stroke-width="3"/><circle cx="${26+i*34}" cy="52" r="5" fill="#1d1b26"/><text x="${26+i*34}" y="78" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="12" fill="#1d1b26">P${i}</text>`).join('') + '</svg>',
+  servo: '<svg viewBox="0 0 120 90"><rect x="30" y="30" width="60" height="50" rx="6" fill="#3D8BFF" stroke="#1d1b26" stroke-width="5"/><circle cx="60" cy="42" r="10" fill="#fff" stroke="#1d1b26" stroke-width="4"/><path d="M60 42L86 14" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M60 42L86 14" stroke="#1d1b26" stroke-width="3" stroke-linecap="round"/><path d="M90 66h22" stroke="#E63022" stroke-width="5"/></svg>',
+  angulo: '<svg viewBox="0 0 120 90"><path d="M10 80a50 50 0 0 1 100 0z" fill="#fff" stroke="#1d1b26" stroke-width="5"/><path d="M60 80L25 45M60 80V30M60 80l35-35" stroke-width="5" stroke-linecap="round" stroke="#7B3FE4"/><text x="18" y="40" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="12" fill="#1d1b26">45</text><text x="52" y="24" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="12" fill="#1d1b26">90</text><text x="92" y="40" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="12" fill="#1d1b26">135</text></svg>',
+  cofre: '<svg viewBox="0 0 120 90"><circle cx="60" cy="48" r="34" fill="#FFC83D" stroke="#1d1b26" stroke-width="5"/><text x="60" y="60" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="32" fill="#1d1b26">50</text></svg>',
+  balanca: '<svg viewBox="0 0 120 90"><path d="M60 14v62M36 84h48" stroke="#1d1b26" stroke-width="6"/><path d="M18 30l84-12" stroke="#1d1b26" stroke-width="6"/><path d="M18 30l-12 24h24z M102 18l-12 24h24z" fill="#FFC83D" stroke="#1d1b26" stroke-width="4" stroke-linejoin="round"/><circle cx="60" cy="22" r="6" fill="#7B3FE4"/></svg>',
+  maior: '<svg viewBox="0 0 120 90"><text x="60" y="68" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="64" fill="#fff" stroke="#1d1b26" stroke-width="3">≥</text></svg>',
+  ledbarra: '<svg viewBox="0 0 120 90"><rect x="4" y="12" width="52" height="66" rx="8" fill="#1d1b26"/><rect x="64" y="12" width="52" height="66" rx="8" fill="#1d1b26"/>' + [0,1,2,3,4].map(r => [0,1,2,3,4].map(c => `<rect x="${9+c*9.5}" y="${18+r*11.5}" width="7" height="8" rx="1.5" fill="${r+c===4?'#ff3b3b':'#3a3644'}"/><rect x="${69+c*9.5}" y="${18+r*11.5}" width="7" height="8" rx="1.5" fill="${r===c?'#ff3b3b':'#3a3644'}"/>`).join('')).join('') + '</svg>',
+  io: '<svg viewBox="0 0 120 90"><rect x="40" y="22" width="40" height="46" rx="8" fill="#1d1b26"/><path d="M6 45h28" stroke="#2EC27E" stroke-width="8" stroke-linecap="round"/><path d="M26 33l12 12-12 12z" fill="#2EC27E"/><path d="M84 45h20" stroke="#FF4FA3" stroke-width="8" stroke-linecap="round"/><path d="M100 33l14 12-14 12z" fill="#FF4FA3"/></svg>',
+  medalha: '<svg viewBox="0 0 120 90"><path d="M42 4l12 30M78 4L66 34" stroke="#3D8BFF" stroke-width="10"/><circle cx="60" cy="56" r="28" fill="#FFC83D" stroke="#1d1b26" stroke-width="5"/><path d="M60 40l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#fff"/></svg>',
+  checklist: '<svg viewBox="0 0 120 90"><rect x="24" y="6" width="72" height="80" rx="6" fill="#fff" stroke="#1d1b26" stroke-width="5"/>' + [0,1,2].map(i => `<path d="M34 ${26+i*20}l5 5 9-10" stroke="#2EC27E" stroke-width="5" fill="none"/><path d="M54 ${28+i*20}h30" stroke="#5b5670" stroke-width="5" stroke-linecap="round"/>`).join('') + '</svg>',
+  word: '<svg viewBox="0 0 120 90"><path d="M30 4h44l20 20v62H30z" fill="#fff" stroke="#1d1b26" stroke-width="5" stroke-linejoin="round"/><rect x="16" y="30" width="44" height="40" rx="6" fill="#2b5797" stroke="#1d1b26" stroke-width="4"/><text x="38" y="58" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="22" fill="#fff">W</text><text x="78" y="74" text-anchor="middle" font-family="Fredoka, Segoe UI, Arial, sans-serif" font-weight="700" font-size="12" fill="#1d1b26">.doc</text></svg>',
+  start: '<svg viewBox="0 0 120 90"><path d="M30 84V8" stroke="#1d1b26" stroke-width="6"/><path d="M30 10h62l-12 16 12 16H30z" fill="#2EC27E" stroke="#1d1b26" stroke-width="4" stroke-linejoin="round"/></svg>'
+};
+const CATC = { 'O rastreador': '#c98a00', 'O micro:bit': '#D400D4', 'Fluxograma': '#7B3FE4', 'Programação': '#1E90FF' };
+const TERMOS = [
+  ['Rastreador solar', 'O rastreador', 'Um painel solar que segue o Sol sozinho, como um girassol, para pegar o máximo de luz.', '', ['O desenho inteiro'], ['O programa inteiro'], 'sol', false],
+  ['Painel solar', 'O rastreador', 'Uma placa que transforma a luz do Sol em energia. Virado para o Sol, faz mais energia.', '', ['—'], ['—'], 'painel', false],
+  ['Energia renovável', 'O rastreador', 'Energia que não acaba, como a do Sol e a do vento.', '', ['—'], ['—'], 'folha', false],
+  ['Intensidade de luz', 'O rastreador', 'O quanto de luz chega no olho. Mais luz, número maior.', '', ['▱ Ler luz'], ['luzEsquerda', 'luzDireita'], 'barras', true],
+  ['Ângulo do servo', 'O rastreador', 'O quanto o pescoço gira, numa meia-lua de 0 a 180. 90 é o meio, 45 é a esquerda e 135 é a direita.', '', ['▱ formas do servo'], ['para 90 · 45 · 135'], 'angulo', true],
+  ['Valor-limite', 'O rastreador', 'A regra da preguiça: o painel só vira se um lado tiver pelo menos 50 de luz a mais.', '', ['▭ Guardar limite = 50'], ['definir limite para 50'], 'cofre', true],
+  ['Sensor LDR', 'O micro:bit', 'Um olho que só enxerga luz: perto de 0 é escuro, perto de 1023 é muito claro.', '', ['▱ Ler luz P1 e P2'], ['leitura analógica pin P1', 'leitura analógica pin P2'], 'olho', true],
+  ['Leitura analógica', 'O micro:bit', 'Ler um número que muda aos pouquinhos, de 0 a 1023, como um volume que sobe e desce.', '', ['▱ Ler luz'], ['leitura analógica pin'], 'dial', true],
+  ['Pinos P0, P1, P2', 'O micro:bit', 'As tomadinhas douradas do micro:bit. P·E·D: P0 Pescoço, P1 Esquerda, P2 Direita.', '', ['Escritos dentro das formas'], ['pin P0', 'pin P1', 'pin P2'], 'pinos', true],
+  ['Servomotor', 'O micro:bit', 'O pescoço do girassol: um motorzinho que gira até o ângulo que a gente manda e para ali.', '', ['▱ Servo no P0 em 90°', '▱ Servo 45°', '▱ Servo 135°'], ['servo grava pin P0 para …'], 'servo', true],
+  ['Display de LED: / e \\', 'O micro:bit', 'A barra / (a da data) aparece quando vira à esquerda e a barra invertida \\ quando vira à direita.', '', ['▱ Servo 45° e mostrar /', '▱ Servo 135° e mostrar \\'], ['mostrar leds'], 'ledbarra', true],
+  ['Entrada e saída', 'O micro:bit', 'Entrada traz informação para o micro:bit (os LDR). Saída é o que ele controla (servo e display).', '', ['▱ paralelogramos'], ['leitura analógica · servo · mostrar leds'], 'io', true],
+  ['Fluxograma', 'Fluxograma', 'O desenho do programa com formas e setas, como um mapa do caminho.', '', ['O desenho inteiro'], ['O mapa dos blocos'], 'fluxo', true],
+  ['Formas para as ações', 'Fluxograma', 'Cada tipo de passo veste uma forma: oval, paralelogramo, retângulo e losango.', '', ['⬭ ▱ ▭ ◇'], ['—'], 'formas', true],
+  ['Comparar', 'Fluxograma', 'Subtrair a luz de um lado da luz do outro e ver se a diferença chegou ao limite.', '', ['◇ Esquerda − Direita ≥ 50?', '◇ Direita − Esquerda ≥ 50?'], ['− (Matemática)', '≥ (Lógica)'], 'balanca', true],
+  ['Pelo menos (≥)', 'Fluxograma', 'Maior ou igual. "Pelo menos 50 a mais" inclui o 50 exato.', '', ['◇ os dois losangos'], ['≥'], 'maior', true],
+  ['Laço', 'Fluxograma', 'O girassol nunca para de olhar o céu: ler, comparar, virar e começar de novo.', '', ['setas voltando para o Ler'], ['sempre'], 'loop', true],
+  ['Rótulos e descrições', 'Fluxograma', 'As palavras dentro das formas, curtas, e uma linha embaixo explicando o que acontece.', '', ['Texto dentro e embaixo das formas'], ['—'], 'tag', true],
+  ['Indicadores de fluxo', 'Fluxograma', 'As setas que mostram a ordem dos passos.', '', ['→ todas as setas'], ['A ordem dos blocos'], 'arrow', true],
+  ['Testar o fluxograma', 'Fluxograma', 'Passar o dedo pelo desenho com números inventados, como 600 e 300, e ver se a saída está certa.', '', ['Os 4 casos de teste'], ['Pinos no simulador'], 'lupa', false],
+  ['Capricho e legibilidade', 'Fluxograma', 'Símbolos claros, letra legível, nada cruzado.', '', ['O desenho inteiro'], ['—'], 'lapis', true],
+  ['Inicializar', 'Programação', 'Arrumar a mochila antes de sair: o que acontece uma vez só, no começo.', '', ['▭ Guardar limite = 50', '▱ Servo no P0 em 90°'], ['ao iniciar'], 'start', true],
+  ['Variável', 'Programação', 'Uma caixinha com etiqueta que guarda um número: limite, luzEsquerda e luzDireita.', '', ['—'], ['limite', 'luzEsquerda', 'luzDireita'], 'caixas', true],
+  ['Comentários', 'Programação', 'Etiquetas no código explicando a lógica. Botão direito no bloco, Adicionar comentário.', '', ['—'], ['💬 Requisito 1 a 5'], 'balao', true],
+  ['Objetivos', 'Programação', 'Os 5 requisitos são os objetivos. No simulador, você mostra que cada um funciona.', '', ['Cada forma'], ['Um comentário por objetivo'], 'medalha', true],
+  ['Simulador', 'Programação', 'O micro:bit de mentirinha no MakeCode. Arrastando os pinos P1 e P2, você faz o papel do Sol.', '', ['—'], ['Todos'], 'tela', false],
+  ['Teste por partes', 'Programação', 'Testar cada pedaço assim que terminar, em vez de tudo no fim.', '', ['—'], ['Uma missão de cada vez'], 'checklist', false],
+];
+function termos() {
+  const order = Object.keys(CATC);
+  const deck = TERMOS.map((t, k) => ({ t, k })).sort((a, b) => order.indexOf(a.t[1]) - order.indexOf(b.t[1]) || a.k - b.k);
+  deck.forEach((d, i) => d.n = i + 1);
+  let cat = 'Todos', q = '', page = 0;
+  const seen = new Set(prog.cartas || []);
+  const per = () => window.innerWidth <= 560 ? 1 : window.innerWidth <= 900 ? 2 : 3;
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const album = () => {
+    $('#albN').textContent = seen.size; $('#albT').textContent = deck.length;
+    $('#albBar').style.width = (seen.size / deck.length * 100) + '%';
+    prog.cartas = [...seen]; save(); if (seen.size >= Math.min(10, deck.length)) star('termos');
+  };
+  const reveal = n => { if (!seen.has(n)) { seen.add(n); album(); } };
+  const list = () => deck.filter(d => (cat === 'Todos' || d.t[1] === cat) && (!q || norm(d.t.join(' ')).includes(norm(q))));
+  const card = d => {
+    const [nome, c, expl, citacao, fl, bl, ic, pt] = d.t; const col = CATC[c];
+    return `<div role="button" tabindex="0" class="tcard" data-n="${d.n}" style="--tc:${col}" aria-label="Carta ${d.n}: ${esc(nome)}. Toque para virar.">
+      <div class="tin"><div class="face front"><div class="fr"><div class="hd"><b>${esc(nome)}</b><span>nº ${String(d.n).padStart(2, '0')}</span></div>
+      <div class="art">${ICON[ic] || ICON.fluxo}</div><div class="ft"><span class="type">${esc(c)}</span></div><div class="hint">passe o mouse ou toque para virar</div></div></div>
+      <div class="face back"><h3>${esc(nome)}</h3><p>${esc(expl)}</p><div class="sp"></div>
+      <div class="lk"><b>Fluxograma</b>${fl.map(x => `<span>${esc(x)}</span>`).join('')}</div><div class="lk"><b>Blocos</b>${bl.map(x => `<span>${esc(x)}</span>`).join('')}</div></div></div></div>`;
+  };
+  const car = $('#car');
+  const pages = () => Math.max(1, Math.ceil(list().length / per()));
+  const paintNav = () => {
+    const L = list(), p = per(); page = Math.min(page, pages() - 1);
+    const a = L.length ? page * p + 1 : 0, b = Math.min(L.length, (page + 1) * p);
+    $('#cPos').textContent = L.length ? `Cartas ${a}–${b} de ${L.length}` : 'Nenhuma carta';
+    $('#cPrev').disabled = page === 0; $('#cNext').disabled = page >= pages() - 1;
+    $('#pdots').innerHTML = Array.from({ length: pages() }, (_, i) => `<button aria-label="Página ${i + 1}" aria-current="${i === page}" data-p="${i}"></button>`).join('');
+    $$('#pdots button').forEach(b2 => b2.onclick = () => go(+b2.dataset.p));
+  };
+  const go = p => { page = Math.max(0, Math.min(pages() - 1, p)); const el = car.children[page * per()]; if (el) car.scrollTo({ left: el.offsetLeft - car.offsetLeft, behavior: 'smooth' }); paintNav(); };
+  const draw = () => {
+    const counts = Object.fromEntries(['Todos', ...order].map(c => [c, c === 'Todos' ? deck.length : deck.filter(d => d.t[1] === c).length]));
+    $('#filtros').innerHTML = ['Todos', ...order].map(c => `<button class="chipf" role="tab" data-c="${esc(c)}" aria-selected="${c === cat}">${esc(c)} <i>${counts[c]}</i></button>`).join('');
+    $$('#filtros .chipf').forEach(b => b.onclick = () => { cat = b.dataset.c; page = 0; draw(); });
+    const L = list();
+    car.innerHTML = L.length ? L.map(card).join('') : '<p class="small">Nenhuma carta com essa palavra.</p>';
+    car.scrollLeft = 0;
+    $$('.tcard', car).forEach(el => {
+      const n = +el.dataset.n;
+      el.addEventListener('mouseenter', () => reveal(n));
+      el.onclick = () => { el.classList.toggle('flip'); reveal(n); };
+    });
+    paintNav();
+  };
+  let st;
+  car.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { const w = car.children[0] ? car.children[0].offsetWidth + 18 : 1; page = Math.round(car.scrollLeft / (w * per())); paintNav(); }, 120); });
+  car.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(page + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(page - 1); e.preventDefault(); } });
+  $('#cPrev').onclick = () => go(page - 1); $('#cNext').onclick = () => go(page + 1);
+  $('#busca').oninput = e => { q = e.target.value; page = 0; draw(); };
+  let rw; window.addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(paintNav, 150); });
+  draw(); album();
+}
+
+/* ---------------- 4. blocos passo a passo ---------------- */
+const BUILD = [
+  { t: 'Criar as três caixinhas', cat: 'variaveis', add: [], req: 'Prepara os requisitos', nodes: [],
+    passos: ['Abra a gaveta Variáveis (vermelha).', 'Clique em <b>Criar uma variável</b> três vezes: <b>limite</b>, <b>luzEsquerda</b> e <b>luzDireita</b>.', 'Escreva em camelCase: primeira palavra minúscula e a corcova na palavra nova, o <b>E</b> de <b>Esquerda</b> e o <b>D</b> de <b>Direita</b>.'],
+    why: 'Nomes que explicam o que guardam deixam o código fácil de ler e de consertar.' },
+  { t: 'Arrumar a mochila: o limite', cat: 'variaveis', add: ['b-iniciar', 'b-lim'], req: 'Prepara o Requisito 3 · Valor-limite', nodes: ['n-inicio', 'n-limite'],
+    passos: ['Use o bloco <b>ao iniciar</b> (Básico) que já vem no projeto.', 'Da gaveta Variáveis, coloque <b>definir limite para</b> dentro dele e escreva <b>50</b>.'],
+    why: 'O ao iniciar roda uma vez só. Guardar o 50 é pensar por dentro: no fluxograma, vira o retângulo Guardar limite = 50.' },
+  { t: 'O pescoço olhando para frente', cat: 'pinos', add: ['b-s90'], req: 'Requisito 1 · Inicializar o servo', nodes: ['n-servo'],
+    passos: ['Clique em <b>Avançado</b> e abra a gaveta <b>Pinos</b>.', 'Arraste <b>servo grava pin P0 para</b> para dentro do ao iniciar e escreva <b>90</b>.', 'Repare: o servo aparece ligado no simulador.'],
+    why: 'P·E·D: P0 é o Pescoço. O 90 fica no ao iniciar porque é a posição de partida. No fluxograma, é o paralelogramo Servo no P0 em 90°.' },
+  { t: 'Abrir os olhos', cat: 'variaveis', add: ['b-sempre', 'b-le', 'b-ld'], req: 'Requisito 2 · Ler os sensores LDR', nodes: ['n-ler'],
+    passos: ['Use o bloco <b>sempre</b> (Básico).', 'Dentro dele: <b>definir luzEsquerda para</b> e, da gaveta Pinos, <b>leitura analógica pin P1</b>.', 'Embaixo: <b>definir luzDireita para leitura analógica pin P2</b>.'],
+    why: 'O sempre faz o girassol olhar o céu o dia todo. Ler a luz é uma entrada: paralelogramo Ler luz P1 e P2.' },
+  { t: 'A primeira pergunta', cat: 'logica', add: ['b-se'], req: 'Requisito 3 · Comparar', nodes: ['n-d1'],
+    passos: ['Da gaveta Lógica, coloque um <b>se … então</b> dentro do sempre e clique no <b>+</b> para ganhar o <b>senão se</b>.', 'Na condição, use o <b>≥</b> (Lógica) com um <b>−</b> (Matemática) do lado esquerdo.', 'Monte: <b>luzEsquerda − luzDireita ≥ limite</b>.'],
+    why: 'Pelo menos 50 é maior ou igual. No fluxograma, é o losango Esquerda − Direita ≥ 50?' },
+  { t: 'Virar para a esquerda e mostrar /', cat: 'pinos', add: ['b-s45', 'b-barra'], req: 'Requisitos 4 e 5 · Esquerda', nodes: ['n-esq'],
+    passos: ['Dentro do se: <b>servo grava pin P0 para 45</b>.', 'Da gaveta Básico: <b>mostrar leds</b>, desenhando a barra /, da ponta de baixo à esquerda até a ponta de cima à direita.'],
+    why: 'A barra da data / é da Esquerda. No fluxograma, é o paralelogramo Servo 45° e mostrar /.' },
+  { t: 'A segunda pergunta', cat: 'logica', add: ['b-senao'], req: 'Requisito 3 · Comparar', nodes: ['n-d2'],
+    passos: ['No <b>senão se</b>, monte <b>luzDireita − luzEsquerda ≥ limite</b>.'],
+    why: 'Se a esquerda não ganhou, o micro:bit testa a direita. No fluxograma, é o segundo losango, que fica no caminho do NÃO.' },
+  { t: 'Virar para a direita e mostrar \\', cat: 'pinos', add: ['b-s135', 'b-inv'], req: 'Requisitos 4 e 5 · Direita', nodes: ['n-dir'],
+    passos: ['Dentro do senão se: <b>servo grava pin P0 para 135</b>.', '<b>mostrar leds</b> com a barra invertida \\, da ponta de cima à esquerda até a ponta de baixo à direita.'],
+    why: 'A diferentona \\ é da Direita. Se nenhuma pergunta der SIM, nada muda e o painel fica onde está.' },
+  { t: 'Etiquetas para quem lê o código', cat: 'basico', add: [], cm: true, req: 'Variáveis e comentários', nodes: [],
+    passos: ['Botão direito em cada parte, <b>Adicionar comentário</b>.', 'Escreva Requisito 1 a 5, dizendo o que cada um faz.'],
+    why: 'Comentários deixam cada objetivo bem claro no código, para você e para quem for ler.' },
+  { t: 'Testar e baixar', cat: 'basico', add: [], cm: true, req: 'Testar', nodes: ['n-inicio', 'n-limite', 'n-servo', 'n-ler', 'n-d1', 'n-esq', 'n-d2', 'n-dir'],
+    passos: ['No simulador, arraste os pinos: P1 600 e P2 300 dá 45° e /; P1 300 e P2 600 dá 135° e \\; P1 500 e P2 520 não muda; P1 400 e P2 450 vira para 135°.', 'Para levar ao micro:bit de verdade: Baixar, Download as File, e dê ao arquivo .hex um nome que diga o que ele faz.'],
+    why: 'Testar no simulador mostra os cinco objetivos funcionando antes de passar para a placa.' }
+];
+function blocos() {
+  let i = 0;
+  const draw = () => {
+    const s = BUILD[i];
+    const have = new Set(BUILD.slice(0, i + 1).flatMap(x => x.add));
+    $('#steps').innerHTML = BUILD.map((x, k) => `<button data-k="${k}" class="${k < i ? 'done' : ''}" ${k === i ? 'aria-current="step"' : ''} aria-label="Passo ${k + 1}: ${esc(x.t)}">${k + 1}</button>`).join('');
+    $$('#steps button').forEach(b => b.onclick = () => { i = +b.dataset.k; draw(); });
+    $('#ins').innerHTML = `<span class="req">${esc(s.req)}</span><h3>${i + 1}. ${esc(s.t)}</h3><span class="drawer" style="background:${COL[s.cat]}">Gaveta ${GAV[s.cat]}</span><ol>${s.passos.map(p => `<li>${p}</li>`).join('')}</ol><div class="why">${s.why}</div>`;
+    const showCm = BUILD.slice(0, i + 1).some(x => x.cm);
+    $('#wsBuild').innerHTML = have.size ? renderBlocks(PROGRAM, 'w', have, showCm) : '<p class="small" style="margin:6px">A área de montar ainda está vazia. As caixinhas limite, luzEsquerda e luzDireita aparecem na gaveta Variáveis.</p>';
+    lightBlocks($('#wsBuild'), s.add); s.add.forEach(id => { const e = document.getElementById('w' + id); if (e) e.classList.add('new'); });
+    lightFlow($('#flowBuild'), s.nodes, s.nodes.length > 0);
+    $('#prev').disabled = i === 0; $('#next').textContent = i === BUILD.length - 1 ? 'Recomeçar' : 'Próximo passo';
+    if (i === BUILD.length - 1) star('blocos');
+  };
+  $('#prev').onclick = () => { if (i > 0) { i--; draw(); } };
+  $('#next').onclick = () => { i = i === BUILD.length - 1 ? 0 : i + 1; draw(); };
+  draw();
+}
+
+
+/* ---------------- 5. treino ---------------- */
+const SUB = [['formas', '4 formas'], ['receita', 'Receita'], ['erro', 'Caça ao erro'], ['memoria', 'Memória'], ['desafio', 'Desafio']];
+function treinoNav(cur) {
+  $('#subnav').innerHTML = SUB.map(([id, n]) => `<button data-s="${id}" aria-pressed="${id === cur}">${prog[id] ? '✓ ' : ''}${esc(n)}</button>`).join('');
+  $$('#subnav button').forEach(b => b.onclick = () => treinoNav(b.dataset.s));
+  $$('.tr>div').forEach(d => d.classList.toggle('on', d.id === cur));
+}
+const SHN = { oval: 'Oval', para: 'Paralelogramo', ret: 'Retângulo', los: 'Losango' };
+const SHM = { oval: 'Oval abre e fecha a porta.', para: 'Paralelogramo conversa com o mundo.', ret: 'Retângulo pensa lá no fundo.', los: 'Losango pergunta, e a resposta importa.' };
+function formas() {
+  const el = $('#formas'); let q = shuffle(T.formas), i = 0, pts = 0, locked = false;
+  const draw = () => {
+    if (i >= q.length) {
+      const good = pts >= Math.ceil(q.length * 0.8); if (good) star('formas');
+      el.innerHTML = `<h2>As 4 formas</h2><p class="big">Você acertou ${pts} de ${q.length}!</p><button class="btn" id="fz">Jogar de novo</button>`;
+      $('#fz', el).onclick = formas; return;
+    }
+    const it = q[i];
+    el.innerHTML = `<h2>As 4 formas</h2><div class="quiz"><div class="bar"><i style="width:${i / q.length * 100}%"></i></div><p class="small">Passo ${i + 1} de ${q.length}</p><p class="big">${esc(it.acao)}</p>
+      <div class="opts">${Object.keys(SHN).map(k => `<button class="opt" data-k="${k}"><span style="width:70px">${SH[k]}</span>${SHN[k]}</button>`).join('')}</div><div class="fb" id="fb"></div></div>`;
+    $$('.opt', el).forEach(b => b.onclick = () => {
+      if (locked) return; locked = true; const ok = b.dataset.k === it.forma; if (ok) pts++;
+      b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $(`.opt[data-k="${it.forma}"]`, el).classList.add('right');
+      $('#fb', el).textContent = (ok ? '✅ Isso! ' : '💡 Era ' + SHN[it.forma] + '. ') + SHM[it.forma] + (it.porque ? ' ' + it.porque : '');
+      setTimeout(() => { i++; locked = false; draw(); }, ok ? 1300 : 2600);
+    });
+  };
+  draw();
+}
+function receita() {
+  const el = $('#receita'); let pool = shuffle(T.receita.map((t, k) => ({ t, k }))), pick = [];
+  const draw = checked => {
+    el.innerHTML = `<h2>A receita na ordem</h2><p class="small">${esc(T.receitaLead)}</p><div class="panel"><b>Toque nos passos na ordem certa</b><div class="cards">${pool.map(p => `<button class="card" data-k="${p.k}" ${pick.includes(p.k) ? 'disabled' : ''}>${esc(p.t)}</button>`).join('')}</div></div>
+      <div class="seq">${pick.map((k, n) => `<div class="${checked ? (k === n ? 'right' : 'wrong') : ''}">${esc(T.receita[k])}</div>`).join('')}</div>
+      <div class="row"><button class="btn" id="ck" ${pick.length < T.receita.length ? 'disabled' : ''}>Conferir</button><button class="btn ghost" id="rs">Recomeçar</button></div><div class="fb" id="fb"></div>`;
+    $$('.card', el).forEach(b => b.onclick = () => { pick.push(+b.dataset.k); draw(); });
+    $('#rs', el).onclick = () => { pool = shuffle(pool); pick = []; draw(); };
+    $('#ck', el).onclick = () => { const all = pick.every((k, n) => k === n); draw(true); $('#fb', el).textContent = all ? '✅ Receita perfeita!' : '💡 Os passos em rosa estão fora do lugar.'; if (all) star('receita'); };
+  };
+  draw();
+}
+function erro() {
+  const el = $('#erro'); let i = 0, pts = 0;
+  const draw = () => {
+    if (i >= T.erros.length) {
+      if (pts === T.erros.length) star('erro');
+      el.innerHTML = `<h2>Caça ao erro</h2><p class="big">Você achou ${pts} de ${T.erros.length}!</p><button class="btn" id="ag">Caçar de novo</button>`;
+      $('#ag', el).onclick = () => { i = 0; pts = 0; draw(); }; return;
+    }
+    const e = T.erros[i]; let locked = false;
+    el.innerHTML = `<h2>Caça ao erro</h2><div class="bar"><i style="width:${i / T.erros.length * 100}%"></i></div><div class="two"><div><h3 style="margin:0">${esc(e.titulo)}</h3><div class="code">${e.blocos}</div></div>
+      <div class="quiz"><p class="big" style="font-size:22px;min-height:0">${esc(e.pergunta)}</p><div class="opts one">${e.opcoes.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div></div></div>`;
+    $$('.opt', el).forEach(b => b.onclick = () => {
+      if (locked) return; locked = true; const ok = +b.dataset.k === e.certa; if (ok) pts++;
+      b.classList.add(ok ? 'right' : 'wrong'); $(`.opt[data-k="${e.certa}"]`, el).classList.add('right');
+      $('#fb', el).innerHTML = (ok ? '✅ ' : '💡 ') + esc(e.explica) + '<br><button class="btn" id="nx" style="margin-top:10px">Próximo</button>';
+      $('#nx', el).onclick = () => { i++; draw(); };
+    });
+  };
+  draw();
+}
+function memoria() {
+  const el = $('#memoria'); const seen = new Set(); const cols = ['#FF4FA3', '#7B3FE4', '#3D8BFF', '#2EC27E', '#c98a00'];
+  el.innerHTML = `<h2>Cartões de memória</h2><p class="small">Tente lembrar em voz alta antes de virar.</p><div class="flash">${T.memoria.map((m, k) => `<button class="fc" data-k="${k}" style="background:${cols[k % 5]}"><span>${esc(m.f)}</span><small>Toque para virar</small></button>`).join('')}</div>`;
+  $$('.fc', el).forEach(b => b.onclick = () => {
+    const m = T.memoria[+b.dataset.k], back = b.classList.toggle('back');
+    b.innerHTML = back ? `<span>${esc(m.v)}</span><small>Toque para voltar</small>` : `<span>${esc(m.f)}</span><small>Toque para virar</small>`;
+    seen.add(b.dataset.k); if (seen.size === T.memoria.length) star('memoria');
+  });
+}
+function desafio() {
+  const el = $('#desafio'); let nome = '', i = 0, ans = []; const qs = T.desafio;
+  const start = () => {
+    el.innerHTML = `<h2>${esc(T.desafioTitulo)}</h2><p class="small">Responda sozinho, sem olhar. No fim aparece um código com o seu resultado.</p><div class="panel"><label for="nm"><b>Seu nome</b></label><br><input class="inp" id="nm" autocomplete="given-name" value="${esc(prog.nome || '')}"> <button class="btn" id="go">Começar</button></div>`;
+    $('#go', el).onclick = () => { nome = $('#nm', el).value.trim() || 'Criador'; prog.nome = nome; save(); i = 0; ans = []; ask(); };
+  };
+  const ask = () => {
+    if (i >= qs.length) return end(); const q = qs[i];
+    el.innerHTML = `<h2>${esc(T.desafioTitulo)}</h2><div class="quiz"><div class="bar"><i style="width:${i / qs.length * 100}%"></i></div><p class="small">Pergunta ${i + 1} de ${qs.length}</p><p class="big" style="font-size:24px">${esc(q.p)}</p><div class="opts one">${q.o.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div></div>`;
+    $$('.opt', el).forEach(b => b.onclick = () => { ans.push(+b.dataset.k); i++; ask(); });
+  };
+  const end = () => {
+    const pts = ans.filter((a, k) => a === qs[k].c).length; const d = new Date();
+    const dd = String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0');
+    let h = 7; for (const ch of nome + pts + dd + T.id) h = (h * 31 + ch.charCodeAt(0)) % 46656;
+    const code = `${T.sigla}-${pts}/${qs.length}-${dd}-${h.toString(36).toUpperCase().padStart(3, '0')}`;
+    if (pts >= Math.ceil(qs.length * 0.8)) star('desafio');
+    el.innerHTML = `<h2>${esc(T.desafioTitulo)}</h2><p class="big">${esc(nome)}, você fez ${pts} de ${qs.length}!</p><p>Seu código de resultado:</p><div class="code-out">${esc(code)}</div><div class="row"><button class="btn" id="cp">Copiar código</button><button class="btn ghost" id="ag">Fazer de novo</button></div>
+      <h3>Confira suas respostas</h3>${qs.map((q, k) => `<div class="rev ${ans[k] === q.c ? 'r' : 'w'}"><b>${esc(q.p)}</b><br>${ans[k] === q.c ? '✅ ' : '💡 Resposta certa: '}${esc(q.o[q.c])}</div>`).join('')}`;
+    $('#cp', el).onclick = async () => { try { await navigator.clipboard.writeText(code); $('#cp', el).textContent = 'Copiado!'; } catch (e) { $('#cp', el).textContent = 'Selecione o código e copie'; } };
+    $('#ag', el).onclick = start;
+  };
+  start();
+}
+
+
+/* ---------------- regra de organização: camelCase ---------------- */
+const NOMES = { ex: ['luz', 'Esquerda'], todos: ['limite', 'luzEsquerda', 'luzDireita'], errados: [['luz esquerda', 'tem espaço'], ['LuzEsquerda', 'corcova na cabeça: isso é PascalCase'], ['luz_esquerda', 'tracinho no meio: isso é outro estilo'], ['luzesquerda', 'sem corcova, fica difícil de ler'], ['1luz', 'começa com número']], js: [['AnalogPin.P1', 'opção fixa do pino P1'], ['pins.servoWritePin', 'grupo Pinos, bloco servo grava pin']] };
+function orgRule() {
+  const el = $('#org'); if (!el) return;
+  const HUMP = '<svg viewBox="0 0 58 44" aria-hidden="true"><path d="M4 42 C10 42 12 8 29 6 C46 8 48 42 54 42" fill="#FFC83D" stroke="#1d1b26" stroke-width="3" stroke-linejoin="round"/></svg>';
+  const [a, b] = NOMES.ex;
+  const big = `<div class="w"><div class="hump"></div><span class="lt lo">${esc(a)}</span></div><div class="w"><div class="hump">${HUMP}</div><span class="lt"><span class="up">${esc(b[0])}</span><span class="rest">${esc(b.slice(1))}</span></span></div>`;
+  el.innerHTML = `<div>
+    <span class="tag">REGRA DE ORGANIZAÇÃO</span>
+    <h3>Nome de variável é camelCase 🐫</h3>
+    <p class="sub">Camelo em inglês é <b>camel</b>. A letra maiúscula no meio do nome é a corcova.</p>
+    <div class="camel" role="img" aria-label="${esc(a + b)}: ${esc(a)} em minúsculas e ${esc(b)} começando com maiúscula">${big}</div>
+    <div class="capt"><span>1ª palavra: <b>tudo minúsculo</b></span><span>palavra seguinte: <b>começa com Maiúscula</b></span></div>
+    <ol class="rules3">
+      <li><span class="n">1</span><span>A <b>primeira palavra</b> vai toda em minúscula.</span></li>
+      <li><span class="n">2</span><span>Cada <b>palavra nova</b> começa com <b>maiúscula</b>: é a corcova.</span></li>
+      <li><span class="n">3</span><span>Tudo <b>junto</b>: sem espaço, sem acento, sem tracinho e sem número no começo.</span></li>
+    </ol>
+  </div>
+  <div>
+    <p class="col-h">CERTO OU ERRADO?</p>
+    <div class="okno">
+      ${NOMES.todos.map(n => `<div class="y"><i>✓</i><span><code>${esc(n)}</code><small>camelCase: é assim que escrevemos no código</small></span></div>`).join('')}
+      ${NOMES.errados.map(([n, w]) => `<div class="x"><i>✗</i><span><code>${esc(n)}</code><small>${esc(w)}</small></span></div>`).join('')}
+    </div>
+    <div class="chk"><label for="camIn">Teste um nome de variável</label>
+      <input id="camIn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ex.: ${esc(NOMES.todos[0])}">
+      <p class="chkout" id="camOut" aria-live="polite"></p></div>
+  </div>`;
+  const inp = $('#camIn'), out = $('#camOut');
+  inp.oninput = () => {
+    const v = inp.value; let msg = '', ok = false;
+    if (!v.trim()) { inp.className = ''; out.textContent = ''; return; }
+    if (/\s/.test(v)) msg = '✗ Tem espaço. Junte as palavras e use a corcova.';
+    else if (/[^\x00-\x7F]/.test(v)) msg = '✗ Tem acento ou ç. Escreva sem acento.';
+    else if (/[_\-]/.test(v)) msg = '✗ Tem tracinho. Tire e use a corcova no lugar.';
+    else if (/^[0-9]/.test(v)) msg = '✗ Começa com número. Comece com letra minúscula.';
+    else if (/[^A-Za-z0-9]/.test(v)) msg = '✗ Só letras e números, sem símbolos.';
+    else if (/^[A-Z]/.test(v)) msg = '✗ Começa com maiúscula. A primeira letra é minúscula: corcova só no meio.';
+    else if (/^[A-Z0-9]+$/.test(v.replace(/^[a-z]/, '')) && v.length > 2) msg = '✗ Quase tudo maiúsculo. Só a 1ª letra de cada palavra nova é maiúscula.';
+    else if (/[A-Z]/.test(v)) { ok = true; msg = '✓ camelCase! Cada maiúscula é uma corcova: ' + v.replace(/([A-Z])/g, ' 🐫$1').trim(); }
+    else { ok = true; msg = '✓ Certo se for uma palavra só. Se forem duas ou mais, a palavra nova começa com maiúscula.'; }
+    inp.className = ok ? 'good' : 'bad'; out.textContent = msg;
+  };
+}
+
+
+/* ---------------- aba desenhe ---------------- */
+const FLOWDATA = {
+  nodes: [
+    { id: 'inicio', k: 'oval', t: 'Início', o: [240, 40], m: [480, 640, 16] },
+    { id: 'limite', k: 'ret', t: 'Guardar limite = 50', o: [240, 130], m: [140, 520, -12] },
+    { id: 'servo', k: 'para', t: 'Servo no P0 em 90°', o: [240, 225], m: [470, 110, 14] },
+    { id: 'ler', k: 'para', t: 'Ler luz P1 e P2', o: [240, 320], m: [160, 230, -18] },
+    { id: 'd1', k: 'los', t: 'Esquerda − Direita ≥ 50?', o: [240, 440], m: [440, 400, 22] },
+    { id: 'esq', k: 'para', t: 'Servo 45° e mostrar /', o: [480, 440], m: [170, 700, 10] },
+    { id: 'd2', k: 'los', t: 'Direita − Esquerda ≥ 50?', o: [240, 580], m: [420, 270, -20] },
+    { id: 'dir', k: 'para', t: 'Servo 135° e mostrar \\', o: [480, 580], m: [200, 390, 18] }
+  ],
+  edges: [
+    ['inicio', 'limite'], ['limite', 'servo'], ['servo', 'ler'], ['ler', 'd1'],
+    ['d1', 'esq', 'Sim'], ['d1', 'd2', 'Não'], ['d2', 'dir', 'Sim'],
+    ['d2', 'ler', 'Não', { side: 'l', x: 40 }],
+    ['esq', 'ler', '', { side: 'r', x: 610, from: 'top' }], ['dir', 'ler', '', { side: 'r', x: 610 }]
+  ],
+  regras: [
+    ['Começa no <b>Início</b>, lá em cima', 'Uma oval só abre a porta.'],
+    ['Desce numa <b>linha reta</b>', 'As perguntas ficam uma embaixo da outra, no meio.'],
+    ['As setas <b>apontam para baixo</b>', 'O Sim sai pelo lado e o Não continua descendo.'],
+    ['Os caminhos de volta vão <b>por fora</b>', 'Voltam para Ler luz, porque o sempre repete.'],
+    ['<b>Nada se cruza</b>', 'Se duas setas se cruzam, está embolado.'],
+    ['<b>Sem Fim</b>: o girassol nunca para', 'O sempre roda para sempre, então o caminho volta para cima.']
+  ]
+};
+const FORMAS_D = [
+  { k: 'oval', n: 'Oval', u: 'Início e Fim', how: 'Uma volta redondinha e achatada, sem cantos.' },
+  { k: 'ret', n: 'Retângulo', u: 'Processo: pensar por dentro', how: 'Quatro lados retos e quatro cantos retos, como uma caixa.' },
+  { k: 'para', n: 'Paralelogramo', u: 'Entrada ou saída', how: 'Retângulo tombado: em cima e embaixo retos, os lados inclinados.' },
+  { k: 'los', n: 'Losango', u: 'Decisão: pergunta', how: 'Pipa de pé: pontas em cima, embaixo e dos lados.' },
+  { k: 'seta', n: 'Seta', a: 'uma', u: 'Caminho', how: 'Um risco reto e a pontinha no final.' }
+];
+const DSH = {
+  oval: '<svg viewBox="0 0 58 34"><ellipse cx="29" cy="17" rx="25" ry="13" fill="#FFF3C9" stroke="#1d1b26" stroke-width="2.5"/></svg>',
+  ret: '<svg viewBox="0 0 58 34"><rect x="5" y="5" width="48" height="24" rx="2" fill="#E5F8EE" stroke="#1d1b26" stroke-width="2.5"/></svg>',
+  para: '<svg viewBox="0 0 58 34"><path d="M14 5H54L44 29H4z" fill="#E6F0FF" stroke="#1d1b26" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+  los: '<svg viewBox="0 0 58 34"><path d="M29 2L55 17L29 32L3 17z" fill="#F0E8FF" stroke="#1d1b26" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+  seta: '<svg viewBox="0 0 58 34"><path d="M6 17H48M38 8L50 17L38 26" fill="none" stroke="#1d1b26" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+function desenhe() {
+  /* ---- parte 1: embolado -> organizado ---- */
+  const svg = $('#fSvg'); if (!svg) return;
+  const N = FLOWDATA.nodes, E = FLOWDATA.edges, W = 190, H = 54, HL = 84;
+  const byId = Object.fromEntries(N.map(n => [n.id, n]));
+  const FILL = { oval: '#FFF3C9', ret: '#E5F8EE', para: '#E6F0FF', los: '#F0E8FF' };
+  const shape = n => {
+    const h = n.k === 'los' ? HL : H, w = n.k === 'los' ? W + 20 : W;
+    if (n.k === 'oval') return `<ellipse rx="${w / 2 - 30}" ry="${h / 2 - 4}" fill="${FILL.oval}" stroke="#1d1b26" stroke-width="2.5"/>`;
+    if (n.k === 'ret') return `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="4" fill="${FILL.ret}" stroke="#1d1b26" stroke-width="2.5"/>`;
+    if (n.k === 'para') return `<path d="M${-w / 2 + 16} ${-h / 2}H${w / 2}L${w / 2 - 16} ${h / 2}H${-w / 2}z" fill="${FILL.para}" stroke="#1d1b26" stroke-width="2.5" stroke-linejoin="round"/>`;
+    return `<path d="M0 ${-h / 2}L${w / 2} 0L0 ${h / 2}L${-w / 2} 0z" fill="${FILL.los}" stroke="#1d1b26" stroke-width="2.5" stroke-linejoin="round"/>`;
+  };
+  const half = n => (n.k === 'los' ? HL : H) / 2, halfW = n => n.k === 'los' ? (W + 20) / 2 : n.k === 'oval' ? W / 2 - 30 : W / 2;
+  const wrap = s => { const w = s.split(' '); if (s.length <= 20) return [s]; let a = '', i = 0; while (i < w.length && (a + ' ' + w[i]).trim().length <= Math.ceil(s.length / 2) + 2) a = (a + ' ' + w[i++]).trim(); return [a, w.slice(i).join(' ')]; };
+  svg.innerHTML = `<defs><marker id="fAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d1b26"/></marker></defs>
+    <g id="fEdges"></g>` + N.map(n => `<g class="fn" id="f-${n.id}">${shape(n)}${wrap(n.t).map((l, i, a) => `<text text-anchor="middle" y="${(i - (a.length - 1) / 2) * 15 + 4}">${esc(l)}</text>`).join('')}</g>`).join('');
+  const cur = {}; N.forEach(n => cur[n.id] = n.m.slice());
+  svg.setAttribute('viewBox', `0 0 640 ${Math.max(...N.map(n => Math.max(n.o[1], n.m[1]))) + 70}`);
+  const put = () => {
+    N.forEach(n => { const [x, y, r] = cur[n.id]; $('#f-' + n.id).setAttribute('transform', `translate(${x} ${y}) rotate(${r})`); });
+    const done = N.every(n => Math.abs(cur[n.id][0] - n.o[0]) < .5 && Math.abs(cur[n.id][1] - n.o[1]) < .5);
+    $('#fEdges').innerHTML = E.map(([a, b, lab, loop]) => {
+      const A = cur[a], B = cur[b], na = byId[a], nb = byId[b];
+      let d, lx, ly;
+      if (done && loop) {
+        const sx = loop.side === 'l' ? -1 : 1, x0 = A[0] + sx * halfW(na), x1 = B[0] + sx * halfW(nb);
+        d = `M${x0} ${A[1]}H${loop.x}V${B[1]}H${x1}`; lx = (x0 + loop.x) / 2; ly = A[1] - 8;
+      } else if (done && Math.abs(A[1] - B[1]) < 2) {
+        const sx = B[0] > A[0] ? 1 : -1, x0 = A[0] + sx * halfW(na), x1 = B[0] - sx * halfW(nb);
+        d = `M${x0} ${A[1]}H${x1}`; lx = (x0 + x1) / 2 - 10; ly = A[1] - 8;
+      } else if (done && Math.abs(A[0] - B[0]) > 2) {
+        const sx = B[0] > A[0] ? 1 : -1, x0 = A[0] + sx * halfW(na);
+        d = `M${x0} ${A[1]}H${B[0]}V${B[1] - half(nb)}`; lx = (x0 + B[0]) / 2; ly = A[1] - 8;
+      } else if (done) {
+        d = `M${A[0]} ${A[1] + half(na)}V${B[1] - half(nb)}`; lx = A[0] + 12; ly = (A[1] + half(na) + B[1] - half(nb)) / 2 + 4;
+      } else { d = `M${A[0]} ${A[1]}L${B[0]} ${B[1]}`; lx = (A[0] + B[0]) / 2 + 8; ly = (A[1] + B[1]) / 2; }
+      const col = lab === 'Sim' ? '#1a9a5c' : lab === 'Não' ? '#d6337f' : '#1d1b26';
+      return `<path d="${d}" fill="none" stroke="${done ? '#1d1b26' : col}" stroke-width="2.4" marker-end="url(#fAr)" ${done ? '' : 'stroke-dasharray="0"'} opacity="${done ? 1 : .75}"/>` + (lab ? `<text class="lab" x="${lx}" y="${ly}" fill="${col}">${lab}</text>` : '');
+    }).join('');
+    $('#fState').textContent = done ? '😎 Organizado: dá para ler de cima para baixo' : '😵 Embolado: ninguém consegue ler';
+    $('#fState').classList.toggle('ok', done);
+    $$('#fRules li').forEach(li => li.classList.toggle('ok', done));
+  };
+  $('#fRules').innerHTML = FLOWDATA.regras.map(([a, b]) => `<li><i>✗</i><span>${a}<small>${b}</small></span></li>`).join('');
+  let anim = null;
+  const go = (toKey, ms) => {
+    if (anim) cancelAnimationFrame(anim);
+    const from = {}; N.forEach(n => from[n.id] = cur[n.id].slice());
+    const to = {}; N.forEach(n => to[n.id] = toKey === 'o' ? [n.o[0], n.o[1], 0] : n.m.slice());
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t0 = performance.now(), dur = reduce ? 1 : ms;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      N.forEach((n, i) => { const lag = Math.min(1, Math.max(0, (e * (1 + N.length * .06)) - i * .06)); cur[n.id] = from[n.id].map((v, j) => v + (to[n.id][j] - v) * (p >= 1 ? 1 : lag)); });
+      put(); if (p < 1) anim = requestAnimationFrame(step); else { anim = null; if (toKey === 'o') { $$('#fRules li i').forEach(i => i.textContent = '✓'); star('organizar'); } }
+    };
+    if (toKey !== 'o') $$('#fRules li i').forEach(i => i.textContent = '✗');
+    anim = requestAnimationFrame(step);
+  };
+  $('#fOrg').onclick = () => go('o', 1400);
+  $('#fMess').onclick = () => go('m', 900);
+  put();
+
+  /* ---- parte 2: quadro de desenho ---- */
+  const can = $('#dCan'), ctx = can.getContext('2d');
+  let strokes = [], drawing = null, mode = 'livre', target = 'oval', passoIdx = 0, acertos = prog.desenhoOk || {};
+  const PASSOS = N.map(n => ({ k: n.k, t: n.t })).concat([{ k: 'seta', t: 'Ligar um passo ao próximo' }]);
+  const fit = () => {
+    const r = can.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    can.width = Math.max(1, Math.round(r.width * dpr)); can.height = Math.max(1, Math.round(r.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); redraw();
+  };
+  const redraw = (ideal) => {
+    const r = can.getBoundingClientRect(); ctx.clearRect(0, 0, r.width, r.height);
+    if (ideal) { ctx.save(); ctx.strokeStyle = ideal.col; ctx.lineWidth = 10; ctx.globalAlpha = .28; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ideal.path(ctx); ctx.restore(); }
+    ctx.strokeStyle = '#1d1b26'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    strokes.forEach(s => { ctx.beginPath(); s.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); if (s.length === 1) ctx.lineTo(s[0][0] + .1, s[0][1]); ctx.stroke(); });
+    $('#dHint').style.display = strokes.length ? 'none' : '';
+  };
+  const pos = e => { const r = can.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  can.addEventListener('pointerdown', e => { e.preventDefault(); try { can.setPointerCapture(e.pointerId); } catch (_) {} drawing = [pos(e)]; strokes.push(drawing); $('#dFb').textContent = ''; $('#dFb').className = 'dfb'; redraw(); });
+  can.addEventListener('pointermove', e => { if (!drawing) return; const p = pos(e), q = drawing[drawing.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1.5) { drawing.push(p); redraw(); } });
+  const end = () => { drawing = null; };
+  can.addEventListener('pointerup', end); can.addEventListener('pointercancel', end); can.addEventListener('lostpointercapture', end);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(can); else window.addEventListener('resize', fit);
+  fit();
+
+  const ask = () => {
+    const F = FORMAS_D.find(f => f.k === target);
+    $('#dAsk').innerHTML = mode === 'livre' ? `Desenhe um <b>${F.n}</b>` : `Que forma tem o passo <b>“${esc(PASSOS[passoIdx].t)}”</b>? Desenhe.`;
+    $('#dChips').style.display = mode === 'livre' ? '' : 'none';
+    $('#dChips').innerHTML = FORMAS_D.map(f => `<button data-k="${f.k}" aria-pressed="${f.k === target}">${DSH[f.k]}${f.n}</button>`).join('');
+    $$('#dChips button').forEach(b => b.onclick = () => { target = b.dataset.k; strokes = []; redraw(); $('#dFb').textContent = ''; ask(); });
+    $('#dHow').innerHTML = FORMAS_D.map(f => `<div class="${mode === 'livre' && f.k === target ? 'cur' : ''}">${DSH[f.k]}<span><b>${f.n}</b> · ${esc(f.u)}<br>${esc(f.how)}</span></div>`).join('');
+    const n = Object.keys(acertos).length;
+    $('#dScore').textContent = `Formas que você já acertou: ${n} de 5 ${n >= 5 ? '🏆' : ''}`;
+  };
+  $('#dmLivre').onclick = () => { mode = 'livre'; $('#dmLivre').setAttribute('aria-selected', 'true'); $('#dmProjeto').setAttribute('aria-selected', 'false'); strokes = []; redraw(); $('#dFb').textContent = ''; ask(); };
+  $('#dmProjeto').onclick = () => { mode = 'projeto'; $('#dmProjeto').setAttribute('aria-selected', 'true'); $('#dmLivre').setAttribute('aria-selected', 'false'); passoIdx = 0; target = PASSOS[0].k; strokes = []; redraw(); $('#dFb').textContent = ''; ask(); };
+  $('#dClr').onclick = () => { strokes = []; redraw(); $('#dFb').textContent = ''; };
+  $('#dNext').onclick = () => {
+    if (mode === 'livre') { const i = FORMAS_D.findIndex(f => f.k === target); target = FORMAS_D[(i + 1) % FORMAS_D.length].k; }
+    else { passoIdx = (passoIdx + 1) % PASSOS.length; target = PASSOS[passoIdx].k; }
+    strokes = []; redraw(); $('#dFb').textContent = ''; ask();
+  };
+  $('#dChk').onclick = () => {
+    const fb = $('#dFb');
+    if (!strokes.length) { fb.className = 'dfb no'; fb.textContent = '✏️ Desenhe primeiro.'; return; }
+    const res = recognize(strokes), F = FORMAS_D.find(f => f.k === target);
+    if (res.k === target) {
+      acertos[target] = 1; prog.desenhoOk = acertos; save(); if (Object.keys(acertos).length >= 5) star('desenho');
+      fb.className = 'dfb ok'; fb.textContent = `✅ Isso! É ${F.a || 'um'} ${F.n}. ${F.u}.`; redraw(res.ideal && { col: '#2EC27E', path: res.ideal });
+    } else {
+      fb.className = 'dfb no';
+      const G2 = FORMAS_D.find(f => f.k === res.k);
+      fb.textContent = res.k === 'aberta' ? `💡 A forma ficou aberta. Feche: a ponta final encontra o começo. Dica: ${F.how}`
+        : res.k === '?' ? `💡 Não reconheci. ${F.how} Desenhe grande, ocupando o quadro.`
+        : `💡 Parece ${G2.a || 'um'} ${G2.n}. ${mode === 'projeto' ? `Esse passo é ${F.u.toLowerCase()}: pede ${F.a || 'um'} ${F.n}.` : `O pedido era ${F.a || 'um'} ${F.n}.`} ${F.how}`;
+      redraw(res.ideal && { col: '#FF4FA3', path: res.ideal });
+    }
+    ask();
+  };
+  ask();
+}
+
+/* reconhecedor de formas: casco convexo + pontos extremos */
+function recognize(strokes) {
+  const P = [].concat(...strokes);
+  if (P.length < 4) return { k: '?' };
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = x1 - x0, h = y1 - y0, diag = Math.hypot(w, h);
+  if (diag < 40) return { k: '?' };
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  // fechada? fim do traço principal perto do começo (ou vários traços que se fecham)
+  const main = strokes.reduce((a, s) => s.length > a.length ? s : a, strokes[0]);
+  const gapMain = Math.hypot(main[0][0] - main[main.length - 1][0], main[0][1] - main[main.length - 1][1]);
+  const ends = []; strokes.forEach(s => { if (s.length > 2) { ends.push(s[0], s[s.length - 1]); } });
+  const unmatched = ends.filter(e => !ends.some(f => f !== e && Math.hypot(e[0] - f[0], e[1] - f[1]) < diag * .18)).length;
+  const closed = gapMain < diag * .2 || (strokes.length > 1 && unmatched === 0);
+  // casco convexo
+  const pts = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of pts.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  const hull = lo.slice(0, -1).concat(up.slice(0, -1));
+  let area = 0; hull.forEach((p, i) => { const q = hull[(i + 1) % hull.length]; area += p[0] * q[1] - q[0] * p[1]; }); area = Math.abs(area) / 2;
+  const fill = area / Math.max(1, w * h);
+  // seta: traço aberto, comprido e fino
+  const thin = Math.min(w, h) / Math.max(w, h);
+  if (!closed) {
+    if (fill < .5 || thin < .45) {
+      return { k: 'seta', ideal: c => { c.beginPath(); if (w >= h) { const dir = arrowDir(strokes, 'x', cx); c.moveTo(dir > 0 ? x0 : x1, cy); c.lineTo(dir > 0 ? x1 : x0, cy); c.moveTo(dir > 0 ? x1 - 22 : x0 + 22, cy - 16); c.lineTo(dir > 0 ? x1 : x0, cy); c.lineTo(dir > 0 ? x1 - 22 : x0 + 22, cy + 16); } else { const dir = arrowDir(strokes, 'y', cy); c.moveTo(cx, dir > 0 ? y0 : y1); c.lineTo(cx, dir > 0 ? y1 : y0); c.moveTo(cx - 16, dir > 0 ? y1 - 22 : y0 + 22); c.lineTo(cx, dir > 0 ? y1 : y0); c.lineTo(cx + 16, dir > 0 ? y1 - 22 : y0 + 22); } c.stroke(); } };
+    }
+    return { k: 'aberta' };
+  }
+  const near = (p, q, t) => Math.hypot(p[0] - q[0], p[1] - q[1]) < t;
+  const minD = q => Math.min(...hull.map(p => Math.hypot(p[0] - q[0], p[1] - q[1])));
+  const corners = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(minD);
+  const cornerHit = corners.filter(d => d < diag * .09).length;
+  // pontos extremos
+  const top = hull.filter(p => p[1] < y0 + h * .08), bot = hull.filter(p => p[1] > y1 - h * .08);
+  const tL = Math.min(...top.map(p => p[0])), tR = Math.max(...top.map(p => p[0])), bL = Math.min(...bot.map(p => p[0])), bR = Math.max(...bot.map(p => p[0]));
+  const topW = (tR - tL) / w, botW = (bR - bL) / w;
+  const ideal = {
+    oval: c => { c.beginPath(); c.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2); c.stroke(); },
+    ret: c => { c.strokeRect(x0, y0, w, h); },
+    los: c => { c.beginPath(); c.moveTo(cx, y0); c.lineTo(x1, cy); c.lineTo(cx, y1); c.lineTo(x0, cy); c.closePath(); c.stroke(); },
+    para: (s) => c => { c.beginPath(); const k = w * .22; if (s > 0) { c.moveTo(x0 + k, y0); c.lineTo(x1, y0); c.lineTo(x1 - k, y1); c.lineTo(x0, y1); } else { c.moveTo(x0, y0); c.lineTo(x1 - k, y0); c.lineTo(x1, y1); c.lineTo(x0 + k, y1); } c.closePath(); c.stroke(); }
+  };
+  // losango: ponta em cima e embaixo, perto do meio, e área perto de metade
+  if (fill < .68 && topW < .3 && botW < .3 && Math.abs((tL + tR) / 2 - cx) < w * .22 && Math.abs((bL + bR) / 2 - cx) < w * .22) return { k: 'los', ideal: ideal.los };
+  // paralelogramo: topo e base largos, mas deslocados para lados opostos
+  const shiftL = (tL - bL) / w, shiftR = (tR - bR) / w;
+  if (topW > .4 && botW > .4 && ((shiftL > .1 && shiftR > .1) || (shiftL < -.1 && shiftR < -.1)) && fill < .93) return { k: 'para', ideal: ideal.para(shiftL > 0 ? 1 : -1) };
+  // retângulo: cantos ocupados e área cheia
+  if (cornerHit >= 3 && fill > .8) return { k: 'ret', ideal: ideal.ret };
+  // oval: arredondada, cantos vazios
+  if (fill > .6 && fill < .9 && cornerHit <= 1) return { k: 'oval', ideal: ideal.oval };
+  if (fill >= .9) return { k: 'ret', ideal: ideal.ret };
+  return { k: '?' };
+}
+function arrowDir(strokes, ax, mid) {
+  // a ponta fica onde tem mais tinta concentrada perto da extremidade
+  const P = [].concat(...strokes), i = ax === 'x' ? 0 : 1;
+  const vals = P.map(p => p[i]), mn = Math.min(...vals), mx = Math.max(...vals), L = mx - mn || 1;
+  const nearMax = P.filter(p => p[i] > mx - L * .2).length, nearMin = P.filter(p => p[i] < mn + L * .2).length;
+  return nearMax >= nearMin ? 1 : -1;
+}
+
+sistema(); simbolos(); correlacione(); complete(); termos(); blocos(); desenhe(); orgRule();
+formas(); receita(); erro(); memoria(); desafio(); treinoNav('formas');
+route();
+}
+
+document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.tcard[role=button]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } });
+</script>
+</body>
+</html>

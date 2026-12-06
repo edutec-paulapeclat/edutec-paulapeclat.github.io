@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Robótica com micro:bit</title>
+<meta name="description" content="Atividades interativas de robótica com micro:bit e MakeCode para crianças · EdTech Paula Peclat">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+:root{
+  --bg:#F3ECFF; --dots:#E2D3FF; --paper:#FFFFFF; --ink:#2A0D5C; --muted:#5E4B86;
+  --purple:#8D48E5; --purple-soft:#EBDDFF; --yellow:#FFC531; --yellow-soft:#FFF1C7; --ok:#16A365;
+  --code-bg:#1D0B44;
+  --display:'Fredoka',ui-rounded,system-ui,sans-serif; --body:'Nunito',ui-rounded,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(var(--dots) 1.6px,transparent 1.6px);background-size:22px 22px;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 56px;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:var(--purple);border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:700;color:var(--yellow);font-size:22px;box-shadow:0 3px 0 var(--ink)}
+.brand b{font-family:var(--display);font-weight:600;display:block}
+.brand span{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-weight:800}
+.hero{background:var(--paper);border:3px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:22px}
+.hero h1{font-size:clamp(30px,6vw,46px)}
+.hero h1 em{font-style:normal;color:var(--purple)}
+.hero p{margin:8px 0 0;max-width:58ch;font-weight:700;color:var(--muted)}
+.trail{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px;position:relative}
+.trail::before{content:"";position:absolute;left:31px;top:20px;bottom:20px;border-left:4px dashed var(--purple)}
+.item{position:relative;display:grid;grid-template-columns:66px minmax(0,1fr);gap:14px;align-items:start}
+.num{width:66px;height:66px;border-radius:999px;background:var(--yellow);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:26px;position:relative;z-index:1}
+.item.done .num{background:var(--ok);color:#fff}
+.card{display:flex;flex-direction:column;gap:8px;background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);padding:16px 18px;text-decoration:none;color:inherit;transition:transform .12s;min-width:0}
+.card:hover{transform:translateY(-3px)}
+.card:focus-visible{outline:4px solid #2F7DF6;outline-offset:3px}
+.card h2{font-size:24px}
+.card p{margin:0;font-weight:700;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px;background:var(--purple-soft)}
+.tag.mode{background:var(--yellow-soft)}
+.code{font-family:var(--mono);font-size:12px;background:var(--code-bg);color:var(--yellow);border-color:var(--code-bg)}
+.bar{height:12px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.prog{font-size:14px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.soon{border-style:dashed;box-shadow:none;background:transparent}
+.soon .num{background:var(--paper);box-shadow:none;border-style:dashed}
+footer{text-align:center;color:var(--muted);font-weight:700;font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">P</div><div><b>EdTech Paula Peclat</b><span>Educação Tecnológica</span></div></div>
+  <section class="hero">
+    <h1>Robótica com <em>micro:bit</em></h1>
+    <p>Atividades interativas para montar projetos de robótica no MakeCode: entender o sistema, desenhar o fluxograma e criar o programa bloco a bloco. As estrelas ficam salvas neste navegador.</p>
+  </section>
+  <ol class="trail" id="trail" aria-label="Atividades"></ol>
+  <footer>EdTech Paula Peclat · Profe Paula</footer>
+</div>
+<script src="atividades.js"></script>
+<script>
+(function(){
+  'use strict';
+  const trail=document.getElementById('trail');
+  const list=Array.isArray(window.ATIVIDADES)?window.ATIVIDADES:[];
+  const STARS=['sistema','simbolos','organizar','desenho','correl','complete','termos','blocos','formas','receita','erro','memoria','desafio'];
+  function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function progress(m){
+    try{const s=JSON.parse(localStorage.getItem(m.chave)||'null');
+      if(!s||typeof s!=='object')return 0;return STARS.filter(k=>s[k]).length;}catch(e){return 0;}
+  }
+  list.forEach(m=>{
+    const done=progress(m),total=STARS.length,complete=done>=total;
+    const li=el('li','item'+(complete?' done':''));
+    li.append(el('div','num',complete?'★':String(m.numero)));
+    const a=el('a','card');a.href=m.pasta;
+    a.append(el('h2',null,m.titulo),el('p',null,m.resumo));
+    const tags=el('div','tags');tags.append(el('span','tag mode',m.modo),el('span','tag',m.nivel));
+    (m.conceitos||[]).forEach(c=>tags.append(el('span','tag code',c)));
+    a.append(tags);
+    const bar=el('div','bar');bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',String(total));bar.setAttribute('aria-valuenow',String(done));
+    const fill=el('i');fill.style.width=Math.min(100,done/total*100)+'%';bar.append(fill);
+    a.append(bar,el('span','prog',done+' de '+total+' estrelas'+(complete?' · completa!':'')));
+    li.append(a);trail.append(li);
+  });
+  const soon=el('li','item soon');soon.append(el('div','num','+'));
+  const c=el('div','card soon');c.append(el('h2',null,'Próxima atividade'),el('p',null,'Em breve a Profe Paula coloca um novo projeto de robótica aqui.'));
+  soon.append(c);trail.append(soon);
+})();
+</script>
+</body>
+</html>
