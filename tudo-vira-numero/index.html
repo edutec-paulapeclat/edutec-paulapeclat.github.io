@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tudo vira número</title>
+<meta name="claude:search" content="Explicador interativo para aula de tecnologia com crianças sobre matrizes e vetores. A pessoa pinta blocos numa grade 5×5×5 e vê o objeto 3D girar, acompanha desenhos do vetor posição, da cor e da matriz de rotação girando o vetor e treina um mini classificador de desenhos 5×5, como um Teachable Machine de bolso, e liga cada ferramenta à frase certa arrastando linhas. Visual de caderno quadriculado com blocos coloridos, azul e laranja.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brincalhão e claro, aula de tecnologia para crianças
+   IDEA: caderno quadriculado onde os blocos viram números
+   PICTURE: objeto de voxels girando, montado a partir da matriz ao lado
+   COLOUR and TYPE: papel branco quadriculado, azul #1f6feb, laranja #ff7a1a; Fredoka + Nunito
+   LAYOUT: faixas de aula numeradas pelo título, cada uma com a coisa funcionando grande */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcff,#12151b);--ink:light-dark(#1b2232,#e8ecf4);--mut:light-dark(#566079,#9aa5bb);--line:light-dark(#dfe6f3,#242a36);--card:light-dark(#ffffff,#1a1f28);--blue:#1f6feb;--orange:#ff7a1a;--soft:light-dark(#eef4ff,#1b2638)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:20px}
+p{max-width:68ch;margin:.4em 0 .9em}.mut{color:var(--mut)}.note{font-size:13px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+button,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.num{font-family:Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.fig{position:relative;min-height:420px;border-radius:22px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.figbar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.figbar input[type=range]{flex:1 1 140px;accent-color:var(--blue);height:44px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.tool{display:flex;align-items:center;gap:8px}.tool[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.sw{width:20px;height:20px;border-radius:6px;border:1px solid rgba(0,0,0,.2)}
+.layers{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.layers button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.edit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.grid5{display:grid;grid-template-columns:repeat(5,44px);gap:4px}
+.grid5 button{width:44px;height:44px;padding:0;border-radius:8px;font-family:Fredoka;font-size:15px}
+.grid5 button.sel{outline:3px solid var(--orange);outline-offset:1px}
+.mat{font-family:Fredoka,sans-serif;font-size:18px;line-height:1.5;display:grid;grid-template-columns:repeat(5,1.6em);border-left:3px solid var(--ink);border-right:3px solid var(--ink);padding:2px 8px;width:max-content;border-radius:6px}
+.mat span{text-align:center}.mat .z{color:var(--mut)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.grid5{grid-template-columns:repeat(5,40px)}.grid5 button{width:40px;height:40px}.edit{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap">
+  <h1>Tudo vira número: blocos, vetores e IA</h1>
+  <p class="mut">Pinte os quadradinhos de cada camada e veja o objeto 3D se montar. Cada bloco é um número guardado numa matriz, e cada ponto do desenho é um vetor.</p>
+  <div class="hero">
+    <div class="fig" id="fig"><canvas id="cv" aria-label="Objeto 3D feito de blocos, girando"></canvas>
+      <div class="figbar"><label for="ang"><b>Girar</b></label><input id="ang" type="range" min="0" max="359" value="35"><span class="num" id="angv">35°</span><button id="spin" class="spinb" aria-pressed="false">Girar sozinho</button></div>
+    </div>
+    <div class="card">
+      <h3>1. A matriz 3D</h3>
+      <div class="tools" id="tools" role="toolbar" aria-label="Ferramentas"></div>
+      <div class="layers" id="layers"><span class="mut">Camada (altura y):</span></div>
+      <div class="edit">
+        <div><div class="grid5" id="g5" aria-label="Grade da camada"></div><div class="note">x vai para a direita, z vai para baixo</div></div>
+        <div><div class="mut" id="matlbl">Camada y = 0 em números</div><div class="mat" id="mat"></div>
+          <p class="note" id="count"></p></div>
+      </div>
+      <p class="note">Objeto de exemplo: uma árvore. Apague tudo e monte o seu.</p>
+      <button id="clear">Apagar tudo</button>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.vec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:Fredoka,sans-serif;font-size:20px}
+.br{display:grid;gap:2px 12px;border-left:3px solid var(--ink);border-right:3px solid var(--ink);padding:4px 10px;border-radius:6px;text-align:right}
+.br3{grid-template-columns:repeat(3,auto)}.br1{grid-template-columns:auto}
+.calc{font-size:15px;margin-top:10px;line-height:1.8}.calc b{color:var(--orange)}
+.chip{display:inline-block;width:34px;height:34px;border-radius:9px;vertical-align:middle;border:1px solid rgba(0,0,0,.2)}
+.demo{width:100%;height:auto;display:block;margin:8px 0 4px;background:var(--soft);border-radius:12px}
+.demo text{font:700 12px Fredoka,sans-serif;fill:var(--ink)}
+@media(max-width:860px){.vec{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>2. O bloco escolhido vira vetores</h2>
+  <p>Clique num quadradinho da grade, com a ferramenta <b>Escolher</b>, para ver os números daquele bloco. Quando você mexe em <b>Girar</b>, o computador multiplica a posição pela matriz de rotação, bloco por bloco, muitas vezes por segundo.</p>
+  <div class="vec">
+    <div class="card"><h3>Posição</h3><div class="mrow">p = <div class="br br1 num" id="pv"></div></div><svg class="demo" id="dP" viewBox="0 0 240 200" role="img" aria-label="Caminho até o bloco: x passos, z passos e y para cima"></svg><p class="note">Para chegar ao bloco, ande x passos (vermelho), z passos (azul) e suba y (verde). A seta laranja é o vetor p.</p></div>
+    <div class="card"><h3>Cor</h3><div class="mrow"><span class="chip" id="chip"></span> c = <div class="br br1 num" id="cvv"></div></div><svg class="demo" id="dC" viewBox="0 0 240 120" role="img" aria-label="Barras de vermelho, verde e azul que formam a cor"></svg><p class="note">Quanto de vermelho, verde e azul (R, G, B), de 0 a 255. A tela mistura as três luzes e forma a cor.</p></div>
+    <div class="card"><h3>Girando</h3><div class="mrow">R = <div class="br br3 num" id="rm"></div></div><svg class="demo" id="dR" viewBox="0 0 240 190" role="img" aria-label="Vista de cima: vetor antes e depois de girar"></svg><div class="btns" style="margin:4px 0"><button class="spinb" aria-pressed="false">Girar sozinho</button></div><p class="note">Visto de cima. A seta cinza é o bloco antes de girar e a laranja é depois de multiplicar pela matriz R.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>A conta que o computador faz</h3><div class="calc num" id="calc"></div>
+  <p class="note">Usamos a posição a partir do centro da grade (x − 2, y, z − 2), para o objeto girar em volta do meio. A luz funciona parecido: cada face tem um vetor que aponta para fora dela, e o brilho sai de uma conta com esse vetor e a direção da luz.</p></div>
+</div></section>
+
+<style>
+.ia{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pad{display:grid;grid-template-columns:repeat(5,48px);gap:4px;touch-action:none;user-select:none}
+.pad div{width:48px;height:48px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.pad div.on{background:var(--ink)}
+.strip{display:flex;flex-wrap:wrap;gap:2px;margin:10px 0;font-family:Fredoka;font-size:13px}
+.strip span{width:20px;height:24px;display:grid;place-items:center;border-radius:4px;background:var(--soft)}
+.strip span.on{background:var(--ink);color:var(--bg)}
+.cls{display:grid;gap:10px}.cls input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card)}
+.minis{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+.mini{display:grid;grid-template-columns:repeat(5,5px);gap:1px;padding:3px;border:1px solid var(--line);border-radius:5px;background:var(--card)}
+.mini i{width:5px;height:5px;background:var(--line)}.mini i.on{background:var(--ink)}
+.bar{height:30px;border-radius:10px;background:var(--soft);overflow:hidden;margin:4px 0 12px}
+.bar div{height:100%;transition:width .35s ease;display:flex;align-items:center;padding-left:10px;color:#fff;font-weight:800;white-space:nowrap}
+.wgrid{display:grid;grid-template-columns:repeat(5,40px);gap:3px;margin:8px 0}
+.wgrid div{width:40px;height:40px;border-radius:7px;font-size:11px;display:grid;place-items:center;font-family:Fredoka}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.pri{background:var(--blue);color:#fff;border-color:var(--blue)}.or{background:var(--orange);color:#fff;border-color:var(--orange)}
+@media(max-width:980px){.ia{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:640px){.ia{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>3. E a IA? Um Teachable Machine de bolso</h2>
+  <p>Na IA, a imagem também vira uma matriz de números. Aqui o desenho tem 5 × 5 quadradinhos, então vira um vetor com 25 números. Você guarda exemplos de duas classes, aperta <b>Treinar</b> e o modelo aprende sozinho uma matriz de <b>pesos</b>. Dessa vez quem escolhe os números é o treino, e a gente só dá os exemplos.</p>
+  <div class="ia">
+    <div class="card"><h3>Desenhe</h3><div class="pad" id="pad" aria-label="Quadro de desenho 5 por 5"></div>
+      <div class="note">O desenho em forma de vetor (25 números):</div><div class="strip" id="strip"></div>
+      <div class="btns"><button id="padclr">Limpar desenho</button></div></div>
+    <div class="card cls"><h3>Exemplos</h3>
+      <label>Classe azul <input id="nA" value="X" maxlength="14"></label>
+      <div class="minis" id="mA"></div><button class="pri" id="addA">Guardar na classe azul</button>
+      <label>Classe laranja <input id="nB" value="O" maxlength="14"></label>
+      <div class="minis" id="mB"></div><button class="or" id="addB">Guardar na classe laranja</button>
+      <p class="note">Começa com exemplos de amostra de X e O. Use <b>Esvaziar</b> para gravar os seus.</p>
+      <div class="btns"><button id="train">Treinar</button><button id="empty">Esvaziar</button></div></div>
+    <div class="card"><h3>O que o modelo acha</h3>
+      <div id="out"></div><p class="note num" id="score"></p>
+      <h3 style="margin-top:8px">Pesos aprendidos</h3><div class="wgrid" id="wg"></div>
+      <p class="note">Azul empurra para a classe azul e laranja para a laranja, nas mesmas cores do TensorFlow Playground. Quanto mais forte a cor, maior o peso.</p><p class="note" id="tstat"></p></div>
+  </div>
+</div></section>
+
+<style>
+.cmp td:first-child{font-weight:800}
+.rounds{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.rounds button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rounds button.ok::after{content:" ✓";color:#3fa34d}
+.liga{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(44px,9vw,140px);padding:18px;user-select:none;touch-action:none}
+.liga svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+.lcol{display:flex;flex-direction:column;justify-content:space-around;gap:14px}
+.ltool,.lcard{position:relative;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:12px 14px;text-align:left;min-height:56px}
+.ltool{font-family:Fredoka,sans-serif;font-size:18px;cursor:grab;color:#fff;border-color:transparent}
+.ltool.sel{outline:3px solid var(--ink);outline-offset:3px}
+.lcard{cursor:pointer;font-weight:600}
+.dot{position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--ink)}
+.ltool .dot{right:-12px}.lcard .dot{left:-12px;background:var(--line)}
+.lcard.done{cursor:default}
+.lcard.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.lfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#lmsg{min-height:1.6em;font-weight:800}
+@media(max-width:520px){.liga{padding:10px}.ltool{font-size:15px;padding:10px}.lcard{font-size:14px;padding:10px}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>4. Ligue cada ferramenta</h2>
+  <p>Arraste a bolinha de cada ferramenta até a frase que combina com ela. Também dá para tocar na ferramenta e depois na frase. São três rodadas, uma para cada pergunta.</p>
+  <div class="rounds" id="rounds"></div>
+  <div class="card liga" id="liga"><svg id="lsv" aria-hidden="true"></svg><div class="lcol" id="ltools"></div><div class="lcol" id="lcards"></div></div>
+  <div class="lfoot"><span class="num" id="lprog"></span><button id="lreset">Recomeçar</button><button id="lshow">Mostrar respostas</button></div>
+  <p id="lmsg" aria-live="polite"></p>
+  <div id="lsum" hidden><h3>Resumo</h3>
+<div class="card scroll"><table class="stack cmp">
+    <thead><tr><th>Ferramenta</th><th>O que vira número</th><th>Onde aparecem matrizes e vetores</th><th>Quem escolhe os números</th></tr></thead>
+    <tbody id="cmpb"></tbody></table>
+    <div class="btns" style="margin-top:14px"><button class="pri" id="chk">Conferir</button><button id="show">Mostrar respostas</button><button id="rst">Recomeçar</button></div>
+    <p id="fb" aria-live="polite"></p></div>
+</div>
+</div></section>
+
+
+<script>
+{
+const N=5;
+const COLS=[null,{n:'Grama',h:'#3fa34d',rgb:[63,163,77]},{n:'Tronco',h:'#8a5a2b',rgb:[138,90,43]},{n:'Céu',h:'#2f6fe4',rgb:[47,111,228]},{n:'Fruta',h:'#e0483e',rgb:[224,72,62]},{n:'Sol',h:'#f5b301',rgb:[245,179,1]}];
+const vox=new Array(N*N*N).fill(0);const id=(x,y,z)=>x+z*N+y*N*N;const get=(x,y,z)=>(x<0||y<0||z<0||x>=N||y>=N||z>=N)?0:vox[id(x,y,z)];
+// árvore de exemplo
+for(let x=0;x<N;x++)for(let z=0;z<N;z++)if((x+z)%2===0)vox[id(x,0,z)]=1;
+vox[id(2,0,2)]=2;vox[id(2,1,2)]=2;
+for(let x=1;x<4;x++)for(let z=1;z<4;z++)vox[id(x,2,z)]=1;
+[[2,1],[1,2],[3,2],[2,3],[2,2]].forEach(([x,z])=>vox[id(x,3,z)]=1);vox[id(2,4,2)]=1;vox[id(1,2,1)]=4;vox[id(3,3,2)]=4;
+let tool=-1,layer=0,sel=[1,2,1],ang=35,spin=false;
+const $=s=>document.getElementById(s);
+
+const tb=$('tools');
+const tl=[{t:-1,n:'Escolher'}].concat(COLS.slice(1).map((c,i)=>({t:i+1,n:c.n,h:c.h}))).concat([{t:0,n:'Apagar'}]);
+tb.innerHTML=tl.map(o=>`<button class="tool" data-t="${o.t}" aria-pressed="${o.t===tool}">${o.h?`<span class="sw" style="background:${o.h}"></span>`:''}${o.n}</button>`).join('');
+tb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tool=+b.dataset.t;tb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const ly=$('layers');
+for(let y=0;y<N;y++){const b=document.createElement('button');b.textContent=y;b.setAttribute('aria-pressed',y===layer);b.addEventListener('click',()=>{layer=y;ly.querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',i===y));drawEditor()});ly.appendChild(b)}
+const g5=$('g5');
+for(let z=0;z<N;z++)for(let x=0;x<N;x++){const b=document.createElement('button');b.dataset.x=x;b.dataset.z=z;g5.appendChild(b)}
+g5.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=+b.dataset.x,z=+b.dataset.z;
+  if(tool>=0)vox[id(x,layer,z)]=(tool>0&&vox[id(x,layer,z)]===tool)?0:tool;sel=[x,layer,z];update()});
+$('clear').addEventListener('click',()=>{vox.fill(0);update()});
+
+function drawEditor(){
+  [...g5.children].forEach(b=>{const x=+b.dataset.x,z=+b.dataset.z,v=get(x,layer,z);b.style.background=v?COLS[v].h:'';b.style.color=v?'#fff':'var(--mut)';b.textContent=v;b.classList.toggle('sel',sel[0]===x&&sel[1]===layer&&sel[2]===z);b.setAttribute('aria-label',`x ${x}, z ${z}: ${v?COLS[v].n:'vazio'}`)});
+  $('matlbl').textContent=`Camada y = ${layer} em números`;
+  let h='';for(let z=0;z<N;z++)for(let x=0;x<N;x++){const v=get(x,layer,z);h+=`<span class="${v?'':'z'}">${v}</span>`}
+  $('mat').innerHTML=h;
+  const f=vox.filter(v=>v).length;$('count').textContent=`O objeto inteiro são 5 camadas de 5 × 5 = 125 números. ${f} têm bloco e ${125-f} são zero (vazio).`;
+}
+
+const f2=n=>(Math.round(n*100)/100).toFixed(2).replace('-0.00','0.00');
+function drawVec(){
+  const [x,y,z]=sel,v=get(x,y,z),a=ang*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  $('pv').innerHTML=`<span>${x}</span><span>${y}</span><span>${z}</span>`;
+  const rgb=v?COLS[v].rgb:[0,0,0];$('cvv').innerHTML=rgb.map(n=>`<span>${n}</span>`).join('');
+  $('chip').style.background=v?COLS[v].h:'transparent';
+  $('rm').innerHTML=[c,0,s,0,1,0,-s,0,c].map(n=>`<span>${f2(n)}</span>`).join('');
+  const px=x-2,pz=z-2;
+  $('calc').innerHTML=`Bloco ${v?COLS[v].n.toLowerCase():'vazio'} em (${x}, ${y}, ${z}), girado ${ang}°:<br>
+  novo x = ${f2(c)} · ${px} + 0 · ${y} + ${f2(s)} · ${pz} = <b>${f2(c*px+s*pz)}</b><br>
+  novo y = 0 · ${px} + 1 · ${y} + 0 · ${pz} = <b>${y}</b><br>
+  novo z = ${f2(-s)} · ${px} + 0 · ${y} + ${f2(c)} · ${pz} = <b>${f2(-s*px+c*pz)}</b>`;
+  demos();
+}
+
+function demos(){
+  const [x,y,z]=sel,v=get(x,y,z),a=ang*Math.PI/180,c=Math.cos(a),s=Math.sin(a),k=17,ox=120,oy=108;
+  const I=(X,Y,Z)=>[ox+(X-Z)*k*.87,oy+(X+Z)*k*.5-Y*k];
+  const ln=(p,q,col,w,d)=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"${d?' stroke-dasharray="4 4"':''}/>`;
+  const arrow=(p,q,col)=>{const dx=q[0]-p[0],dy=q[1]-p[1],m=Math.hypot(dx,dy);if(m<1)return `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${col}"/>`;const ux=dx/m,uy=dy/m;
+    return ln(p,[q[0]-ux*6,q[1]-uy*6],col,3.5)+`<path d="M${q[0]},${q[1]} L${q[0]-ux*11-uy*6},${q[1]-uy*11+ux*6} L${q[0]-ux*11+uy*6},${q[1]-uy*11-ux*6}Z" fill="${col}"/>`};
+  let h='';const mu='var(--mut)';
+  for(let i=0;i<=5;i++){h+=ln(I(i,0,0),I(i,0,5),'var(--line)',1)+ln(I(0,0,i),I(5,0,i),'var(--line)',1)}
+  h+=ln(I(0,0,0),I(0,5,0),'var(--line)',1);
+  h+=ln(I(0,0,0),I(x,0,0),'#e0483e',3,1)+ln(I(x,0,0),I(x,0,z),'#1f6feb',3,1)+ln(I(x,0,z),I(x,y,z),'#3fa34d',3,1);
+  h+=arrow(I(0,0,0),I(x,y,z),'#ff7a1a');
+  const pp=I(x,y,z);h+=`<circle cx="${pp[0]}" cy="${pp[1]}" r="5" fill="${v?COLS[v].h:'var(--card)'}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  const tx=I(5.6,0,0),tz=I(0,0,5.6),ty=I(0,5.4,0);h+=`<text x="${tx[0]}" y="${tx[1]}" fill="#e0483e" style="fill:#e0483e">x</text><text x="${tz[0]-8}" y="${tz[1]}" style="fill:#1f6feb">z</text><text x="${ty[0]-4}" y="${ty[1]-4}" style="fill:#3fa34d">y</text>`;
+  h+=`<text x="${pp[0]+8}" y="${pp[1]-8}">p</text>`;
+  $('dP').innerHTML=h;
+  const rgb=v?COLS[v].rgb:[0,0,0],nm=['R','G','B'],cc=['#e0483e','#3fa34d','#1f6feb'];
+  $('dC').innerHTML=rgb.map((n,i)=>`<text x="10" y="${30+i*32}">${nm[i]}</text><rect x="26" y="${16+i*32}" width="130" height="20" rx="6" fill="var(--card)"/><rect x="26" y="${16+i*32}" width="${(130*n/255).toFixed(1)}" height="20" rx="6" fill="${cc[i]}"/><text x="162" y="${31+i*32}">${n}</text>`).join('')
+    +`<rect x="192" y="22" width="40" height="76" rx="10" fill="rgb(${rgb.join(',')})" stroke="var(--line)"/><text x="183" y="114">mistura</text>`;
+  const cx=120,cy=95,u=25,px=x-2,pz=z-2,nx=c*px+s*pz,nz=-s*px+c*pz;
+  let r='';for(let i=-2.5;i<=2.5;i++){r+=ln([cx+i*u,cy-2.5*u],[cx+i*u,cy+2.5*u],'var(--line)',1)+ln([cx-2.5*u,cy+i*u],[cx+2.5*u,cy+i*u],'var(--line)',1)}
+  r+=`<text x="${cx+2.5*u+6}" y="${cy+4}" style="fill:#e0483e">x</text><text x="${cx-4}" y="${cy+2.5*u+16}" style="fill:#1f6feb">z</text>`;
+  const a0=Math.atan2(pz,px),R0=Math.hypot(px,pz)*u;
+  if(R0>1&&ang%360){const rr=Math.min(R0*.55,26),a1=a0-a,sw=(a%(2*Math.PI))>Math.PI?1:0;
+    r+=`<path d="M${cx+rr*Math.cos(a0)},${cy+rr*Math.sin(a0)} A${rr},${rr} 0 ${sw} 0 ${cx+rr*Math.cos(a1)},${cy+rr*Math.sin(a1)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`}
+  r+=arrow([cx,cy],[cx+px*u,cy+pz*u],'#9aa5bb')+arrow([cx,cy],[cx+nx*u,cy+nz*u],'#ff7a1a');
+  r+=`<text x="10" y="18">${ang}°</text>`;if(R0<1)r+=`<text x="10" y="182">No centro, girar não muda nada.</text>`;
+  $('dR').innerHTML=r;
+}
+
+const cv=$('cv'),fig=$('fig'),ctx=cv.getContext('2d');
+const FACES=[{n:[1,0,0],p:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]},{n:[-1,0,0],p:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]},{n:[0,1,0],p:[[0,1,0],[0,1,1],[1,1,1],[1,1,0]]},{n:[0,-1,0],p:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]},{n:[0,0,1],p:[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]},{n:[0,0,-1],p:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]]}];
+const L=(()=>{const v=[-.35,.75,.6],m=Math.hypot(...v);return v.map(n=>n/m)})();
+function shade(h,k){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return `rgb(${r*k|0},${g*k|0},${b*k|0})`}
+function draw(){
+  const W=fig.clientWidth,H=fig.clientHeight,d=window.devicePixelRatio||1;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);
+  const a=ang*Math.PI/180,c=Math.cos(a),s=Math.sin(a),ph=.55,cp=Math.cos(ph),sp=Math.sin(ph);
+  const S=Math.min(W,H-60)/9.2,cx=W/2,cy=(H-60)/2+S*.6;
+  const T=([x,y,z])=>{const X=x-N/2,Y=y-N/2,Z=z-N/2,x1=c*X+s*Z,z1=-s*X+c*Z;return[cx+x1*S,cy-(cp*Y-sp*z1)*S,sp*Y+cp*z1]};
+  const R=([x,y,z])=>{const x1=c*x+s*z,z1=-s*x+c*z;return[x1,cp*y-sp*z1,sp*y+cp*z1]};
+  const ink=getComputedStyle(document.body).color;
+  // chão
+  ctx.strokeStyle=ink;ctx.globalAlpha=.18;ctx.lineWidth=1;
+  for(let i=0;i<=N;i++){let p=T([i,0,0]),q=T([i,0,N]);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();p=T([0,0,i]);q=T([N,0,i]);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}
+  ctx.globalAlpha=1;
+  const fs=[];
+  for(let y=0;y<N;y++)for(let z=0;z<N;z++)for(let x=0;x<N;x++){const v=get(x,y,z);if(!v)continue;
+    for(const F of FACES){if(get(x+F.n[0],y+F.n[1],z+F.n[2]))continue;const rn=R(F.n);if(rn[2]<=.001)continue;
+      const pts=F.p.map(o=>T([x+o[0],y+o[1],z+o[2]]));const dep=pts.reduce((m,p)=>m+p[2],0)/4;
+      const k=.55+.45*Math.max(0,rn[0]*L[0]+rn[1]*L[1]+rn[2]*L[2]);fs.push({pts,dep,col:shade(COLS[v].h,k)})}}
+  fs.sort((a,b)=>a.dep-b.dep);
+  for(const f of fs){ctx.beginPath();f.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=f.col;ctx.fill();ctx.strokeStyle='rgba(0,0,0,.18)';ctx.stroke()}
+  // bloco escolhido
+  const [sx,sy,sz]=sel,E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  const C=[[0,0,0],[1,0,0],[1,0,1],[0,0,1],[0,1,0],[1,1,0],[1,1,1],[0,1,1]].map(o=>T([sx+o[0],sy+o[1],sz+o[2]]));
+  ctx.strokeStyle='#ff7a1a';ctx.lineWidth=3;ctx.beginPath();E.forEach(([i,j])=>{ctx.moveTo(C[i][0],C[i][1]);ctx.lineTo(C[j][0],C[j][1])});ctx.stroke();
+  // eixos
+  const o=T([0,0,0]);ctx.lineWidth=2.5;ctx.font='700 15px Fredoka,sans-serif';
+  [['x',[1.9,0,0],'#e0483e'],['y',[0,1.9,0],'#3fa34d'],['z',[0,0,1.9],'#1f6feb']].forEach(([n,p,col])=>{const q=T(p);const dx=q[0]-o[0],dy=q[1]-o[1],m=Math.hypot(dx,dy)||1;
+    ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(o[0],o[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();ctx.fillStyle=col;ctx.fillText(n,q[0]+dx/m*10-4,q[1]+dy/m*10+5)});
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+$('ang').addEventListener('input',e=>{ang=+e.target.value;$('angv').textContent=ang+'°';draw();drawVec()});
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.spinb').forEach(bt=>bt.addEventListener('click',()=>{spin=!spin;document.querySelectorAll('.spinb').forEach(x=>{x.setAttribute('aria-pressed',spin);x.textContent=spin?'Parar':'Girar sozinho';x.classList.toggle('or',spin)});if(spin)tick()}));
+function tick(){if(!spin)return;ang=(ang+(rm?5:1))%360;$('ang').value=ang;$('angv').textContent=ang+'°';draw();drawVec();rm?setTimeout(tick,200):requestAnimationFrame(tick)}
+function update(){drawEditor();drawVec();draw()}
+
+// ---- mini Teachable Machine ----
+const P=25;let cur=new Array(P).fill(0);const ex={A:[],B:[]};let w=new Array(P).fill(0),b=0,trainedOn=-1;
+const g=s=>s.split('').map(Number);
+ex.A.push(g('1000101010001000101010001'),g('1000101010001000101000001'),g('0000001010001000101000000'));
+ex.B.push(g('0111010001100011000101110'),g('1111110001100011000111111'),g('0000001110010100111000000'));
+cur=g('1000101010001000101010001');
+const pad=$('pad');for(let i=0;i<P;i++){const d=document.createElement('div');d.dataset.i=i;pad.appendChild(d)}
+let drawing=false,paintVal=1;
+pad.addEventListener('pointerdown',e=>{const d=e.target.closest('[data-i]');if(!d)return;drawing=true;paintVal=cur[d.dataset.i]?0:1;cur[d.dataset.i]=paintVal;pad.setPointerCapture(e.pointerId);renderIA()});
+pad.addEventListener('pointermove',e=>{if(!drawing)return;const el=document.elementFromPoint(e.clientX,e.clientY);const d=el&&el.closest&&el.closest('#pad [data-i]');if(d&&cur[d.dataset.i]!==paintVal){cur[d.dataset.i]=paintVal;renderIA()}});
+addEventListener('pointerup',()=>drawing=false);
+$('padclr').addEventListener('click',()=>{cur.fill(0);renderIA()});
+$('addA').addEventListener('click',()=>{if(cur.some(v=>v)){ex.A.push(cur.slice());renderIA()}});
+$('addB').addEventListener('click',()=>{if(cur.some(v=>v)){ex.B.push(cur.slice());renderIA()}});
+$('empty').addEventListener('click',()=>{ex.A=[];ex.B=[];w.fill(0);b=0;trainedOn=-1;renderIA()});
+$('train').addEventListener('click',train);
+['nA','nB'].forEach(k=>$(k).addEventListener('input',renderIA));
+function train(){w=new Array(P).fill(0);b=0;const all=ex.A.map(v=>[v,1]).concat(ex.B.map(v=>[v,-1]));
+  for(let ep=0;ep<40;ep++)for(const [v,y] of all){const s=v.reduce((m,x,i)=>m+x*w[i],b);if(y*s<=0.5){for(let i=0;i<P;i++)w[i]+=.5*y*v[i];b+=.5*y}}
+  trainedOn=ex.A.length+ex.B.length;renderIA()}
+const esc=t=>t.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function renderIA(){
+  [...pad.children].forEach((d,i)=>d.classList.toggle('on',!!cur[i]));
+  $('strip').innerHTML=cur.map(v=>`<span class="${v?'on':''}">${v}</span>`).join('');
+  const mini=v=>`<div class="mini">${v.map(x=>`<i class="${x?'on':''}"></i>`).join('')}</div>`;
+  $('mA').innerHTML=ex.A.map(mini).join('')||'<span class="note">Nenhum exemplo ainda</span>';
+  $('mB').innerHTML=ex.B.map(mini).join('')||'<span class="note">Nenhum exemplo ainda</span>';
+  const nA=esc($('nA').value||'azul'),nB=esc($('nB').value||'laranja');
+  const total=ex.A.length+ex.B.length,ok=trainedOn>=0;
+  if(!ok){$('out').innerHTML='<p class="mut">Grave exemplos nas duas classes e aperte Treinar.</p>';$('score').textContent=''}
+  else{const s=cur.reduce((m,x,i)=>m+x*w[i],b),pa=Math.round(100/(1+Math.exp(-s*.6)));
+    $('out').innerHTML=`<b>${nA}</b><div class="bar"><div style="width:${Math.max(pa,8)}%;background:var(--blue)">${pa}%</div></div><b>${nB}</b><div class="bar"><div style="width:${Math.max(100-pa,8)}%;background:var(--orange)">${100-pa}%</div></div>`;
+    $('score').textContent=`Pontuação = soma de (desenho × peso) + ${f2(b)} = ${f2(s)}. Acima de zero puxa para ${$('nA').value||'azul'}, abaixo de zero para ${$('nB').value||'laranja'}.`}
+  const mx=Math.max(1,...w.map(Math.abs));
+  $('wg').innerHTML=w.map(v=>{const k=Math.abs(v)/mx,col=v>=0?`rgba(31,111,235,${.08+k*.92})`:`rgba(255,122,26,${.08+k*.92})`;return `<div style="background:${col};color:${k>.5?'#fff':'var(--mut)'}">${f2(v).replace('.00','')}</div>`}).join('');
+  $('tstat').textContent=!ok?'Ainda não treinado.':trainedOn!==total?`Você mudou os exemplos (agora são ${total}). Aperte Treinar de novo.`:`Treinado com ${total} exemplos.`;
+}
+
+// ---- complete a tabela ----
+const TOOLS=['Smooth Voxels','TensorFlow Playground','Teachable Machine'];
+const ANS=[['Blocos escritos em texto','Pontinhos do gráfico','Fotos da câmera, pixel por pixel'],['Grade 3D e matriz de rotação','Linhas entre neurônios (pesos)','Matriz de pixels e pesos'],['Você, escrevendo o modelo','O treino, ao apertar play','O treino, com seus exemplos']];
+const ORD=[[2,0,1],[1,2,0],[0,2,1]];
+$('cmpb').innerHTML=TOOLS.map((t,r)=>`<tr><td>${t}</td>${ANS.map((col,c)=>`<td><select data-r="${r}" data-c="${c}" aria-label="${t}, coluna ${c+2}"><option value="">Escolha…</option>${ORD[c].map(i=>`<option value="${i}">${col[i]}</option>`).join('')}</select></td>`).join('')}</tr>`).join('');
+const sels=()=>[...document.querySelectorAll('#cmpb select')];
+$('chk').addEventListener('click',()=>{let ok=0,vaz=0;sels().forEach(s=>{s.classList.remove('ok','no');if(s.value===''){vaz++;return}const c=+s.value===+s.dataset.r;s.classList.add(c?'ok':'no');ok+=c});
+  $('fb').textContent=ok===9?'Tudo certo! As três ferramentas transformam coisas em números.':`${ok} de 9 certos${vaz?`, ${vaz} sem resposta`:''}. Tente de novo os laranjas.`});
+$('show').addEventListener('click',()=>{sels().forEach(s=>{s.value=s.dataset.r;s.classList.remove('no');s.classList.add('ok')});$('fb').textContent='Respostas mostradas.'});
+$('rst').addEventListener('click',()=>{sels().forEach(s=>{s.value='';s.classList.remove('ok','no')});$('fb').textContent=''});
+
+// ---- ligar ferramentas ----
+const TL=[{k:'sv',n:'Smooth Voxels',c:'#1f6feb'},{k:'tf',n:'TensorFlow Playground',c:'#ff7a1a'},{k:'tm',n:'Teachable Machine',c:'#2e9444'}];
+const RD=[{t:'O que vira número?',i:{sv:'Cada bloco do objeto, escrito em texto, camada por camada',tf:'Cada pontinho do gráfico, com suas coordenadas',tm:'Cada foto da câmera, pixel por pixel'}},
+{t:'Onde estão as matrizes e os vetores?',i:{sv:'A grade de voxels é uma matriz 3D, e girar usa matriz de rotação',tf:'Cada ponto é um vetor, e as linhas entre os neurônios são pesos',tm:'A imagem é uma matriz de pixels que passa por matrizes de pesos'}},
+{t:'Quem escolhe os números?',i:{sv:'Você, ao escrever o modelo, e o algoritmo segue regras fixas',tf:'O treino, que ajusta os pesos aos poucos quando você aperta play',tm:'O treino, a partir dos exemplos que você grava em cada classe'}}];
+let rd=0,lsel=null,drag=null,ord=[],done=[];
+const shuf=()=>{let o;do{o=['sv','tf','tm'].sort(()=>Math.random()-.5)}while(o.join()==='sv,tf,tm');return o};
+function lreset(){ord=RD.map(shuf);done=RD.map(()=>new Set());rd=0;lsel=null;$('lmsg').textContent='';lrender()}
+const liga=$('liga'),lsv=$('lsv');
+function lrender(){
+  $('rounds').innerHTML=RD.map((r,i)=>`<button data-r="${i}" aria-pressed="${i===rd}" class="${done[i].size===3?'ok':''}">${i+1}. ${r.t}</button>`).join('');
+  $('ltools').innerHTML=TL.map(t=>`<button class="ltool${lsel===t.k?' sel':''}" data-k="${t.k}" style="background:${t.c}">${t.n}<span class="dot" style="background:${t.c}"></span></button>`).join('');
+  $('lcards').innerHTML=ord[rd].map(k=>{const d=done[rd].has(k),c=TL.find(t=>t.k===k).c;return `<button class="lcard${d?' done':''}" data-k="${k}" ${d?`style="border-color:${c}"`:''}>${RD[rd].i[k]}<span class="dot" ${d?`style="background:${c}"`:''}></span></button>`}).join('');
+  const n=done.reduce((m,s)=>m+s.size,0);$('lprog').textContent=`${n} de 9 ligações`;$('lsum').hidden=n<9;lines()}
+function ctr(el){const r=el.getBoundingClientRect(),o=liga.getBoundingClientRect();return[r.left+r.width/2-o.left,r.top+r.height/2-o.top]}
+const curve=(a,b,c,w,dash)=>{const m=(b[0]-a[0])/2;return `<path d="M${a[0]},${a[1]} C${a[0]+m},${a[1]} ${b[0]-m},${b[1]} ${b[0]},${b[1]}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${dash?'stroke-dasharray="6 7"':''}/>`};
+function lines(tmp){let h='';done[rd].forEach(k=>{const t=liga.querySelector(`.ltool[data-k=${k}] .dot`),c=liga.querySelector(`.lcard[data-k=${k}] .dot`);if(t&&c)h+=curve(ctr(t),ctr(c),TL.find(x=>x.k===k).c,5)});
+  if(tmp)h+=curve(tmp.a,tmp.b,tmp.c,4,true);lsv.innerHTML=h}
+function attempt(k,card){if(!card||done[rd].has(card.dataset.k))return;
+  if(card.dataset.k===k){done[rd].add(k);lsel=null;const fim=done[rd].size===3;
+    $('lmsg').textContent=done.every(s=>s.size===3)?'Você ligou tudo! Veja o resumo abaixo.':fim?'Rodada completa! Passe para a próxima pergunta.':'Isso mesmo!';lrender()}
+  else{card.classList.remove('bad');void card.offsetWidth;card.classList.add('bad');$('lmsg').textContent='Essa frase é de outra ferramenta. Tenta de novo.';lines()}}
+liga.addEventListener('pointerdown',e=>{const t=e.target.closest('.ltool');if(!t)return;e.preventDefault();const k=t.dataset.k;drag={k,x:e.clientX,y:e.clientY,a:ctr(t.querySelector('.dot')),c:TL.find(x=>x.k===k).c,moved:false};liga.setPointerCapture(e.pointerId)});
+liga.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;if(!drag.moved)return;const o=liga.getBoundingClientRect();lines({a:drag.a,b:[e.clientX-o.left,e.clientY-o.top],c:drag.c})});
+liga.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
+  if(!d.moved){lsel=lsel===d.k?null:d.k;lrender();return}
+  const el=document.elementFromPoint(e.clientX,e.clientY);attempt(d.k,el&&el.closest&&el.closest('#lcards .lcard'));lines()});
+liga.addEventListener('pointercancel',()=>{drag=null;lines()});
+$('lcards').addEventListener('click',e=>{const c=e.target.closest('.lcard');if(c&&lsel)attempt(lsel,c)});
+$('rounds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rd=+b.dataset.r;lsel=null;$('lmsg').textContent='';lrender()});
+$('lreset').addEventListener('click',lreset);
+$('lshow').addEventListener('click',()=>{done.forEach(s=>['sv','tf','tm'].forEach(k=>s.add(k)));$('lmsg').textContent='Respostas mostradas.';lrender()});
+const lro=new ResizeObserver(()=>lines());lro.observe(liga);
+lreset();
+train();update();
+}
+</script>
+</body>
+</html>
