@@ -159,7 +159,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:t
 .wv .tr::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line)}
 .wv .tr i{position:absolute;top:2px;bottom:2px;border-radius:6px}
 .teach{margin-top:12px;padding:12px;border-radius:14px;background:var(--soft)}
-.teach label{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.teach{display:grid;gap:2px}.teach label{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;align-items:center;gap:8px;font-weight:700;font-size:14px}
 .teach input[type=range]{height:40px;accent-color:var(--blue)}
 .fig2{position:relative;width:100%;aspect-ratio:4/3;border-radius:14px;background:var(--soft)}
 @supports not (aspect-ratio:1){.fig2{height:260px}}
@@ -194,6 +194,12 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:t
       <h3>4. Com quais frases ela parece</h3>
       <ol class="rank" id="rank"></ol>
     </div>
+  </div>
+  <div class="card vies" style="margin-top:16px"><h3>5. E o viés?</h3>
+    <p>Os números das palavras não caem do céu. Aqui fomos nós que escolhemos, e a nossa opinião entrou junto: demos ao leão um sentimento um pouco triste e ao gatinho um sentimento alegre. Mexa nas barras e veja o mapa e a lista de parecidas mudarem.</p>
+    <div class="teach" id="vies"></div>
+    <div class="btns" style="margin-top:10px"><button id="viesr">Voltar aos números originais</button></div>
+    <p>Numa IA de verdade, os números vêm de milhões de textos escritos por pessoas. Se esses textos repetem um preconceito, como ligar certas profissões só a meninos ou só a meninas, a IA aprende esse preconceito e passa a achar essas palavras parecidas. As 5 frases de comparação também foram escolhidas por nós, e a IA só encontra parecidas entre as frases que conhece. Por isso vale sempre perguntar: quem escreveu esses dados, e quem ficou de fora?</p>
   </div>
   <p class="note">Aqui cada palavra tem só 3 números escolhidos por nós (bicho, comida e sentimento) para dar para enxergar. Numa IA de verdade, cada pedaço vira centenas ou milhares de números, e quem escolhe esses números é o treino com muitos textos.</p>
 </div></section>
@@ -473,6 +479,12 @@ function renderFr(keepTeach){
   $('rank').innerHTML=rk.map((r,j)=>`<li class="${j===0&&r.c>0?'top':''}"><b class="n">${r.i+1}</b><span>${r.t}</span><span class="num">${Math.round(Math.max(0,r.c)*100)}%</span></li>`).join('');
 }
 renderFr();
+
+const VI=[['leao','leão'],['gatinho','gatinho'],['dragao','dragão'],['fome','fome'],['pet','pet']],VO={};VI.forEach(([w])=>VO[w]=LX[w][2]);
+function viesUI(){$('vies').innerHTML=VI.map(([w,n])=>`<label>${n}<input type="range" min="-100" max="100" value="${Math.round(LX[w][2]*100)}" data-v="${w}" aria-label="Sentimento de ${n}"><span class="num">${f2(LX[w][2])}</span></label>`).join('')}
+$('vies').addEventListener('input',e=>{const r=e.target;if(!r.dataset.v)return;LX[r.dataset.v][2]=+r.value/100;r.parentNode.querySelector('.num').textContent=f2(+r.value/100);renderFr(true)});
+$('viesr').addEventListener('click',()=>{VI.forEach(([w])=>LX[w][2]=VO[w]);viesUI();renderFr(true)});
+viesUI();
 train();update();
 }
 </script>
