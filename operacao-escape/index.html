@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operação Escape · Daily Confra</title>
+<meta name="claude:search" content="Gincana de investigação digital para crianças, com seis missões escondidas numa página: texto invisível, código-fonte, cifra de César, código binário, notícia falsa e senha forte. Cada missão revela uma letra, e as letras abrem um cofre com a pista final. Visual escuro com roxo e amarelo, estilo jogo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0E0E12;--card:#1A1A24;--line:#2E2E40;--ink:#F4F2FA;--soft:#B9B5CC;--roxo:#7B3FE4;--amarelo:#FFC928;--ciano:#3DD6F5;--verde:#4ADE80;--rosa:#FF5C8A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;line-height:1.08;margin:0}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--roxo);padding:34px 0 30px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+.barra{background:var(--bg);border-bottom:4px solid #4a1fa0}
+.barra .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:10px}
+.barra img{display:block;height:84px;width:auto}
+.tag{color:var(--amarelo);font-weight:800;font-size:15px;text-align:end}
+@media(max-width:480px){.barra img{height:58px}.tag{font-size:13px}}
+header h1{font-size:clamp(38px,6vw,58px);margin:0 0 12px}
+header p{margin:0;font-size:18px;max-width:560px}
+.painel{background:var(--bg);border-radius:20px;padding:20px;box-shadow:0 8px 0 #4a1fa0}
+.painel b{display:block;font-family:Fredoka;font-size:18px;margin-bottom:12px;color:var(--amarelo)}
+.slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.slot{aspect-ratio:1;border-radius:12px;background:var(--card);border:2px dashed var(--line);display:grid;place-items:center;font:700 clamp(26px,4vw,40px) Fredoka;color:var(--soft)}
+.slot.ok{background:var(--amarelo);color:var(--bg);border:2px solid var(--amarelo);animation:pop .35s}
+.painel small{display:block;margin-top:12px;color:var(--soft);font-size:14px}
+@keyframes pop{50%{transform:scale(1.15)}}
+@media(max-width:760px){.top{grid-template-columns:1fr}}
+</style>
+<div class="barra"><div class="wrap"><img src="logo-edtech.webp" alt="EdTech Paula Peclat"></div></div>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1>Operação Escape</h1>
+      <p>Alguém escondeu 6 letras nesta página. Investigue cada missão, ache a letra e conte no chat da reunião. Quem achar primeiro ganha o brinde!</p>
+    </div>
+    <div class="painel" aria-live="polite">
+      <b>Letras encontradas</b>
+      <div class="slots" id="slots"></div>
+      <small id="cont">0 de 6 letras. Guarde a palavra: ela abre o cofre no fim da reunião.</small>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding:34px 0 10px}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.m{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.m.feito{border-color:var(--verde)}
+.mh{display:flex;align-items:center;gap:12px}
+.n{flex:none;width:44px;height:44px;border-radius:12px;background:var(--roxo);display:grid;place-items:center;font:700 22px Fredoka}
+.m.feito .n{background:var(--verde);color:var(--bg)}
+.m h2{font-size:24px}
+.hab{font-size:14px;color:var(--ciano);font-weight:800}
+.m p{margin:0}
+.dica{color:var(--soft);font-size:15px}
+.resp{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.resp input{width:90px;font-size:20px;text-align:center;text-transform:uppercase;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px}
+.btn{background:var(--amarelo);color:var(--bg);border:0;border-radius:12px;padding:10px 18px;font-weight:800;min-height:44px}
+.btn.sec{background:transparent;color:var(--soft);border:2px solid var(--line)}
+.msg{font-weight:800;min-height:1.5em;font-size:15px}
+.msg.ok{color:var(--verde)}.msg.no{color:var(--rosa)}
+@media(max-width:820px){.grade{grid-template-columns:1fr}}
+</style>
+<main class="wrap">
+<div class="grade">
+
+<!-- MISSÃO 1 -->
+<section class="m" data-k="1">
+  <div class="mh"><span class="n">1</span><div><h2>O texto invisível</h2><span class="hab">Nem tudo o que está na página aparece</span></div></div>
+  <p>Este quadro parece vazio, mas não está. A letra está aqui dentro, só que ninguém consegue ver.</p>
+  <style>.vazio{background:var(--bg);border-radius:14px;padding:26px 18px;text-align:center;color:var(--soft)}.vazio span{color:var(--bg)}.vazio span::selection{background:var(--amarelo);color:var(--bg)}</style>
+  <div class="vazio">Nada para ver aqui... <span>A LETRA DA MISSÃO 1 É: E</span></div>
+  <p class="dica">Dica: selecione tudo com Ctrl + A. No celular, segure o dedo em cima do quadro e arraste.</p>
+  <div class="resp"><input maxlength="1" aria-label="Letra da missão 1" id="r1"><button class="btn" data-c="1">Conferir</button></div>
+  <div class="msg" id="m1"></div>
+</section>
+
+<!-- MISSÃO 2 -->
+<section class="m" data-k="2">
+  <!-- MISSAO 2 · Você achou o código-fonte! A letra é: S -->
+  <div class="mh"><span class="n">2</span><div><h2>O código secreto</h2><span class="hab">Todo site é feito de código</span></div></div>
+  <p>Tudo o que você vê numa página foi escrito em HTML. Os programadores deixam bilhetes no código que não aparecem na tela, e um deles está nesta missão.</p>
+  <p class="dica">Dica: no computador, clique com o botão direito neste quadro e escolha "Inspecionar" (ou aperte F12). Procure um texto verde que começa com MISSAO 2.</p>
+  <div class="resp"><input maxlength="1" aria-label="Letra da missão 2" id="r2"><button class="btn" data-c="2">Conferir</button></div>
+  <div class="msg" id="m2"></div>
+</section>
+
+<!-- MISSÃO 3 -->
+<section class="m" data-k="3">
+  <div class="mh"><span class="n">3</span><div><h2>A cifra de César</h2><span class="hab">Criptografia: a mensagem que só quem tem a chave lê</span></div></div>
+  <p>Há mais de 2 mil anos, Júlio César trocava cada letra pela que vinha algumas casas depois no alfabeto. Esta mensagem foi embaralhada assim:</p>
+  <style>.cod{font:700 clamp(26px,5vw,36px) Fredoka;letter-spacing:4px;text-align:center;background:var(--bg);border-radius:14px;padding:14px}.cod.saida{color:var(--amarelo)}.gira{display:flex;align-items:center;gap:12px}.gira input{flex:1;accent-color:var(--amarelo);height:44px}.gira output{font:700 22px Fredoka;width:38px;text-align:center}</style>
+  <div class="cod" id="cifra">OHWUD F</div>
+  <div class="gira"><label for="chave">Chave</label><input type="range" id="chave" min="0" max="25" value="0"><output id="cv">0</output></div>
+  <div class="cod saida" id="dec">OHWUD F</div>
+  <p class="dica">Dica: gire a chave até a mensagem virar uma frase que faz sentido.</p>
+  <div class="resp"><input maxlength="1" aria-label="Letra da missão 3" id="r3"><button class="btn" data-c="3">Conferir</button></div>
+  <div class="msg" id="m3"></div>
+</section>
+
+<!-- MISSÃO 4 -->
+<section class="m" data-k="4">
+  <div class="mh"><span class="n">4</span><div><h2>As lâmpadas binárias</h2><span class="hab">Computadores pensam com 0 e 1</span></div></div>
+  <p>Cada lâmpada acesa vale o número escrito embaixo dela. Some as lâmpadas acesas e troque o número pela letra do alfabeto (1 = A, 2 = B, 3 = C...).</p>
+  <style>.lamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;text-align:center}.lamp{aspect-ratio:1;border-radius:50%;background:#2a2a38;border:3px solid var(--line);margin:0 auto 6px;width:min(64px,100%)}.lamp.on{background:var(--amarelo);border-color:#fff3c4;box-shadow:0 0 22px var(--amarelo)}.lamps b{font:700 20px Fredoka}.lamps small{display:block;color:var(--soft);font-size:14px}</style>
+  <div class="lamps" id="lamps"></div>
+  <p class="dica">Dica: as lâmpadas mostram o código 0 0 0 0 1. Quanto dá a soma?</p>
+  <div class="resp"><input maxlength="1" aria-label="Letra da missão 4" id="r4"><button class="btn" data-c="4">Conferir</button></div>
+  <div class="msg" id="m4"></div>
+</section>
+
+<!-- MISSÃO 5 -->
+<section class="m" data-k="5">
+  <div class="mh"><span class="n">5</span><div><h2>Qual notícia é falsa?</h2><span class="hab">Educação midiática: conferir antes de compartilhar</span></div></div>
+  <p>Duas mensagens chegaram no grupo da família. Clique na que é <b>falsa</b>.</p>
+  <style>.posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.post{text-align:start;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px;font-size:15px;line-height:1.4}.post strong{display:block;margin-bottom:6px;font-size:16px}.post em{display:block;margin-top:8px;color:var(--soft);font-style:normal;font-size:13px}.post.ok{border-color:var(--verde)}.post.no{border-color:var(--rosa)}@media(max-width:480px){.posts{grid-template-columns:1fr}}</style>
+  <div class="posts">
+    <button class="post" data-f="1"><strong>URGENTE!!! A INTERNET VAI SER DESLIGADA NO NATAL</strong>Mande para 10 amigos agora ou seu celular vai parar de funcionar!!!<em>Encaminhada com frequência</em></button>
+    <button class="post" data-f="0"><strong>A APedê abre as portas hoje</strong>A plataforma será apresentada às famílias e às crianças na Daily Confra.<em>EdTech Paula Peclat · 19/12/2026</em></button>
+  </div>
+  <p class="dica">Dica: tem data? Tem quem escreveu? Está pedindo pressa?</p>
+  <div class="msg" id="m5"></div>
+</section>
+
+<!-- MISSÃO 6 -->
+<section class="m" data-k="6">
+  <div class="mh"><span class="n">6</span><div><h2>A senha mais forte</h2><span class="hab">Cibersegurança: proteger a sua conta</span></div></div>
+  <p>Um hacker tem um programa que testa milhões de senhas por segundo. Qual destas ele levaria mais tempo para descobrir?</p>
+  <style>.senhas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.senha{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px;font:700 17px ui-monospace,Consolas,monospace;min-height:52px;overflow-wrap:anywhere}.senha.ok{border-color:var(--verde)}.senha.no{border-color:var(--rosa)}</style>
+  <div class="senhas">
+    <button class="senha" data-s="0">123456</button>
+    <button class="senha" data-s="0">maria2015</button>
+    <button class="senha" data-s="1">Dragao#Lua!42Pixel</button>
+    <button class="senha" data-s="0">gato</button>
+  </div>
+  <div class="msg" id="m6"></div>
+</section>
+
+</div>
+</main>
+
+<style>
+.cofre{background:var(--amarelo);color:var(--bg);margin-top:34px;padding:34px 0}
+.cg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.cofre h2{font-size:clamp(32px,5vw,46px)}
+.cofre p{margin:10px 0 0;font-size:17px}
+.form{background:var(--bg);color:var(--ink);border-radius:20px;padding:22px;display:grid;gap:12px}
+.form label{font-weight:800;font-size:15px}
+.form input{width:100%;font-size:18px;text-transform:uppercase;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.form .btn{background:var(--roxo);color:#fff}
+.form.erro{animation:treme .4s}
+@keyframes treme{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#revela{display:none;background:var(--bg);color:var(--ink);border-radius:20px;padding:26px;margin-top:22px;border:3px solid var(--roxo)}
+#revela h3{font-size:30px;color:var(--amarelo);margin-bottom:8px}
+#revela p{margin:8px 0}
+#revela .pista{background:var(--roxo);border-radius:12px;padding:14px;font-weight:800}
+@media(max-width:760px){.cg{grid-template-columns:1fr}}
+</style>
+<section class="cofre">
+  <div class="wrap">
+    <div class="cg">
+      <div>
+        <h2>O cofre da Escape Room</h2>
+        <p>Ele tem dupla proteção, igual às contas mais seguras. A primeira chave é a palavra das 6 letras. A segunda é um código que só a Profe Paula vai falar no fim da reunião.</p>
+      </div>
+      <form class="form" id="fc">
+        <label for="k1">1ª chave: a palavra das 6 letras</label>
+        <input id="k1" autocomplete="off" maxlength="12">
+        <label for="k2">2ª chave: o código da Profe</label>
+        <input id="k2" autocomplete="off" maxlength="12">
+        <button class="btn" type="submit">Abrir o cofre</button>
+        <div class="msg" id="mc" aria-live="polite"></div>
+      </form>
+    </div>
+    <div id="revela" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>footer{padding:26px 0 34px;color:var(--soft);font-size:14px;text-align:center}footer img{display:block;height:72px;width:auto;margin:0 auto 10px}</style>
+<footer><img src="logo-edtech.webp" alt="EdTech Paula Peclat">Gincana criada pela EdTech Paula Peclat para a Daily Confra 2026</footer>
+
+<script>
+{
+const R=['E','S','C','A','P','E'];
+const B={"s":"v91TfPMAo9Vcl6EJIOLtyQ==","i":"sEXcsIrpi1Sv/Xzb","c":"nN+RWs+5/LEPAQitHGyfNJKYDLP6i76/SNmWutr3KFx/tweYIObXD8M4S4LxW7aj8mhT6PrqKvm0wy7WCeI0qTmH808S/XbwvsOTuWeTHB3ehdSFMC5Xcnrhu7pi7XoxOm8N9AzD3tWHAb6ZsghCKS0S+D7cfNz/Rz37MiKbCFXEZecKiBLVkoE+h55hF3KQ8Uz9vDScvn5RYn123o6NN/43lkh7II8GS9BdmXHQlOE8TEBQA2ETg7460q9BXVcwBfUyMESbct/FZ4dYDAu0kxnWDqrIHH/Z3tnnE8grcnQ3UeiRBvVbiJqPK3HZ1KcPbbg8nFgMr/+GOXXow/B+QJvVzAKAzdaCBNnnwcaQx5r92i5+jd2KT4yli44YXNmXey6XmUE+6cwDDp+cONJOr0UJe9LG9MFNmuTHBljYGcyYIjae/rFu6PpIUQboCkw02IJ32XF/yx+0MdEbfJJJDrl0oW7qL6BWzaNqLmJudENm60POKDfIzLYfesRODbKOkNFEK2s2SN8vbl8t"};
+const $=id=>document.getElementById(id);
+let got=[];
+try{got=JSON.parse(localStorage.getItem('opEscape')||'[]')}catch(e){}
+function draw(){
+  $('slots').innerHTML=R.map((l,i)=>`<div class="slot${got.includes(i+1)?' ok':''}">${got.includes(i+1)?l:'?'}</div>`).join('');
+  $('cont').textContent=got.length===6?'Você achou as 6 letras! Agora espere o código da Profe para abrir o cofre.':`${got.length} de 6 letras. Guarde a palavra: ela abre o cofre no fim da reunião.`;
+  document.querySelectorAll('.m').forEach(m=>m.classList.toggle('feito',got.includes(+m.dataset.k)));
+}
+function win(k,txt){
+  if(!got.includes(k)){got.push(k);try{localStorage.setItem('opEscape',JSON.stringify(got))}catch(e){}}
+  const m=$('m'+k);m.className='msg ok';m.textContent=txt||`Isso! A letra ${R[k-1]} é sua. Conte no chat!`;draw();
+}
+function lose(k,txt){const m=$('m'+k);m.className='msg no';m.textContent=txt;}
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{
+  const k=+b.dataset.c,v=$('r'+k).value.trim().toUpperCase();
+  v===R[k-1]?win(k):lose(k,v?'Ainda não. Investigue de novo!':'Digite a letra que você achou.');
+}));
+document.querySelectorAll('.resp input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')i.nextElementSibling.click()}));
+// cifra
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function dec(s,k){return s.replace(/[A-Z]/g,c=>A[(A.indexOf(c)-k+26)%26])}
+$('chave').addEventListener('input',e=>{const k=+e.target.value;$('cv').textContent=k;$('dec').textContent=dec('OHWUD F',k)});
+// lâmpadas
+$('lamps').innerHTML=[16,8,4,2,1].map((v,i)=>`<div><div class="lamp${i===4?' on':''}"></div><b>${i===4?1:0}</b><small>vale ${v}</small></div>`).join('');
+// notícias
+document.querySelectorAll('.post').forEach(p=>p.addEventListener('click',()=>{
+  document.querySelectorAll('.post').forEach(x=>x.classList.remove('ok','no'));
+  if(p.dataset.f==='1'){p.classList.add('ok');win(5,'Pegou! Sem data, sem autor e pedindo pressa: é falsa. A letra é P.')}
+  else{p.classList.add('no');lose(5,'Essa tem data e quem escreveu. Olhe a outra de novo.')}
+}));
+// senhas
+document.querySelectorAll('.senha').forEach(s=>s.addEventListener('click',()=>{
+  document.querySelectorAll('.senha').forEach(x=>x.classList.remove('ok','no'));
+  if(s.dataset.s==='1'){s.classList.add('ok');win(6,'Certo! Longa e misturando letras, números e símbolos. A letra é E.')}
+  else{s.classList.add('no');lose(6,'O programa do hacker descobre essa rapidinho. Tente outra!')}
+}));
+// cofre
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+$('fc').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=$('fc'),pw=$('k1').value.trim().toUpperCase()+':'+$('k2').value.trim().toUpperCase();
+  $('mc').className='msg';$('mc').textContent='Testando as chaves...';
+  try{
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(B.s),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const out=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(B.i)},key,b64(B.c));
+    const r=$('revela');r.innerHTML=new TextDecoder().decode(out);r.style.display='block';
+    $('mc').className='msg ok';$('mc').textContent='Cofre aberto!';r.scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(err){
+    $('mc').className='msg no';$('mc').textContent='Acesso negado. Confira as duas chaves.';
+    f.classList.remove('erro');void f.offsetWidth;f.classList.add('erro');
+  }
+});
+draw();
+}
+</script>
+</body>
+</html>
