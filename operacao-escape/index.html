@@ -78,7 +78,6 @@ main{padding:34px 0 10px}
 <main class="wrap">
 <div class="grade">
 
-<!-- MISSÃO 1 -->
 <section class="m" data-k="1">
   <div class="mh"><span class="n">1</span><div><h2>O texto invisível</h2><span class="hab">Nem tudo o que está na página aparece</span></div></div>
   <p>Este quadro parece vazio, mas não está. A letra está aqui dentro, só que ninguém consegue ver.</p>
@@ -89,17 +88,16 @@ main{padding:34px 0 10px}
   <div class="msg" id="m1"></div>
 </section>
 
-<!-- MISSÃO 2 -->
 <section class="m" data-k="2">
-  <!-- MISSAO 2 · Você achou o código-fonte! A letra é: S -->
   <div class="mh"><span class="n">2</span><div><h2>O código secreto</h2><span class="hab">Todo site é feito de código</span></div></div>
   <p>Tudo o que você vê numa página foi escrito em HTML. Os programadores deixam bilhetes no código que não aparecem na tela, e um deles está nesta missão.</p>
-  <p class="dica">Dica: no computador, clique com o botão direito neste quadro e escolha "Inspecionar" (ou aperte F12). Procure um texto verde que começa com MISSAO 2.</p>
+  <style>.bilhete{background:var(--bg);border:2px dashed var(--roxo);border-radius:14px;padding:18px;text-align:center;font-weight:800;color:var(--soft)}</style>
+  <div class="bilhete" id="bilhete">Bilhete escondido aqui dentro<!-- MISSAO 2 · Você achou o código-fonte! A letra é: S --></div>
+  <p class="dica">Dica: no computador, clique com o botão direito no quadro tracejado e escolha "Inspecionar". O código abre do lado, e o bilhete aparece em verde dentro dele. Outro caminho: aperte Ctrl + U e procure por MISSAO 2 com Ctrl + F.</p>
   <div class="resp"><input maxlength="1" aria-label="Letra da missão 2" id="r2"><button class="btn" data-c="2">Conferir</button></div>
   <div class="msg" id="m2"></div>
 </section>
 
-<!-- MISSÃO 3 -->
 <section class="m" data-k="3">
   <div class="mh"><span class="n">3</span><div><h2>A cifra de César</h2><span class="hab">Criptografia: a mensagem que só quem tem a chave lê</span></div></div>
   <p>Há mais de 2 mil anos, Júlio César trocava cada letra pela que vinha algumas casas depois no alfabeto. Esta mensagem foi embaralhada assim:</p>
@@ -112,7 +110,6 @@ main{padding:34px 0 10px}
   <div class="msg" id="m3"></div>
 </section>
 
-<!-- MISSÃO 4 -->
 <section class="m" data-k="4">
   <div class="mh"><span class="n">4</span><div><h2>As lâmpadas binárias</h2><span class="hab">Computadores pensam com 0 e 1</span></div></div>
   <p>Cada lâmpada acesa vale o número escrito embaixo dela. Some as lâmpadas acesas e troque o número pela letra do alfabeto (1 = A, 2 = B, 3 = C...).</p>
@@ -123,7 +120,6 @@ main{padding:34px 0 10px}
   <div class="msg" id="m4"></div>
 </section>
 
-<!-- MISSÃO 5 -->
 <section class="m" data-k="5">
   <div class="mh"><span class="n">5</span><div><h2>Qual notícia é falsa?</h2><span class="hab">Educação midiática: conferir antes de compartilhar</span></div></div>
   <p>Duas mensagens chegaram no grupo da família. Clique na que é <b>falsa</b>.</p>
@@ -136,7 +132,6 @@ main{padding:34px 0 10px}
   <div class="msg" id="m5"></div>
 </section>
 
-<!-- MISSÃO 6 -->
 <section class="m" data-k="6">
   <div class="mh"><span class="n">6</span><div><h2>A senha mais forte</h2><span class="hab">Cibersegurança: proteger a sua conta</span></div></div>
   <p>Um hacker tem um programa que testa milhões de senhas por segundo. Qual destas ele levaria mais tempo para descobrir?</p>
