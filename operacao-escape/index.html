@@ -94,6 +94,9 @@ main{padding:34px 0 10px}
   <style>.bilhete{background:var(--bg);border:2px dashed var(--roxo);border-radius:14px;padding:18px;text-align:center;font-weight:800;color:var(--soft)}</style>
   <div class="bilhete" id="bilhete">Bilhete escondido aqui dentro<!-- MISSAO 2 · Você achou o código-fonte! A letra é: S --></div>
   <p class="dica">Dica: no computador, clique com o botão direito no quadro tracejado e escolha "Inspecionar". O código abre do lado, e o bilhete aparece em verde dentro dele. Outro caminho: aperte Ctrl + U e procure por MISSAO 2 com Ctrl + F.</p>
+  <style>.vercod{align-self:flex-start}.codigo{display:none;margin:0;background:#06060a;border:2px solid var(--line);border-radius:12px;padding:14px;font:14px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#d8d4ea}.codigo.on{display:block}.codigo .t{color:var(--rosa)}.codigo .a{color:var(--ciano)}.codigo .c{color:var(--verde)}</style>
+  <button class="btn sec vercod" id="vercod" aria-expanded="false" aria-controls="codigo">Estou no celular: abrir o código deste quadro</button>
+  <pre class="codigo" id="codigo"></pre>
   <div class="resp"><input maxlength="1" aria-label="Letra da missão 2" id="r2"><button class="btn" data-c="2">Conferir</button></div>
   <div class="msg" id="m2"></div>
 </section>
@@ -210,6 +213,17 @@ document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>
   v===R[k-1]?win(k):lose(k,v?'Ainda não. Investigue de novo!':'Digite a letra que você achou.');
 }));
 document.querySelectorAll('.resp input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')i.nextElementSibling.click()}));
+// código no celular
+$('vercod').addEventListener('click',()=>{
+  const c=$('codigo'),on=!c.classList.contains('on');
+  if(on&&!c.textContent){
+    const el=$('bilhete'),esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const inner=[...el.childNodes].map(n=>n.nodeType===8?`\n  <span class="c">&lt;!--${esc(n.textContent)}--&gt;</span>\n`:'  '+esc(n.textContent)).join('');
+    c.innerHTML=`<span class="t">&lt;div</span> <span class="a">class="bilhete"</span><span class="t">&gt;</span>\n${inner}<span class="t">&lt;/div&gt;</span>`;
+  }
+  c.classList.toggle('on',on);$('vercod').setAttribute('aria-expanded',on);
+  $('vercod').textContent=on?'Fechar o código':'Estou no celular: abrir o código deste quadro';
+});
 // cifra
 const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function dec(s,k){return s.replace(/[A-Z]/g,c=>A[(A.indexOf(c)-k+26)%26])}
